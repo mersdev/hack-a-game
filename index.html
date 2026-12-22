@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Dusk Seal • Kuala Lumpur</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<body>
+<canvas id="world"></canvas>
+<header>
+<section id="stats">
+<svg viewBox="0 0 80 80" width="72"><circle cx="40" cy="40" r="37" fill="#211622" stroke="#ffc676" stroke-width="2"/><circle cx="40" cy="40" r="32" fill="#a12e2d" stroke="#f79045"/>
+<path fill="#ffedc8" d="M12 12L34 26 40 23 46 26 68 12 62 40 65 48 49 55 40 66 31 55 15 48 18 40Z"/>
+<path fill="#c43627" d="M18 20L25 37 30 32ZM62 20L55 37 50 32ZM40 26L36 35 40 44 44 35ZM19 45L32 49 30 51ZM61 45L48 49 50 51Z"/>
+<path fill="#251927" d="M22 37Q34 40 36 47Q25 46 22 37M58 37Q46 40 44 47Q55 46 58 37M36 54H44L40 58Z"/></svg>
+<div><label>Vitality <span><b id="hp">100</b> / 100</span></label><div class="meter"><div id="fill"></div></div></div>
+</section>
+<section id="wave"><strong>Wave <span id="number">01</span></strong><small id="count"></small></section>
+<nav><button id="location" title="Change district"><svg viewBox="0 0 24 24"><path d="M12 22Q4 13 4 9A8 8 0 1 1 20 9Q20 13 12 22Z"/><circle cx="12" cy="9" r="3"/></svg><span> Bukit Bintang</span></button>
+<button id="camera" title="Toggle gesture control"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10L22 6V18L15 14Z"/></svg><span>Gestures</span><i></i></button>
+<button id="guide" title="Move guide (G)" aria-label="Move guide"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg></button>
+<button id="sound" title="Toggle sound (M)" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
+<button id="pause" title="Pause (Esc)" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19"/></svg></button>
+</nav></header>
+<div id="reticle"><div></div></div>
+<div id="flash"></div><div id="message" role="status"></div>
+<aside hidden><video muted playsinline></video><canvas width="320" height="240"></canvas><div id="status"></div></aside>
+<footer><div id="hint">Loading skyline…</div><div id="moves"></div></footer>
+<dialog><h1></h1><article></article><div id="actions"></div></dialog>
+<script type="module" src="game.js"></script>
+</body></html>

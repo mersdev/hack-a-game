@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"start":"node server.js","test":"node test.js"},"dependencies":{"@mediapipe/tasks-vision":"^0.10.22-rc.20250304","three":"^0.181.2"}}

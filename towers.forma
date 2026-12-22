@@ -1,0 +1,11 @@
+def pair(z) = [(-4.4,0,z),(4.4,0,z)]
+def layer(w,h,z) = box(w,w,h,at=pair(z)) | add(box(w,w,h,rot=(0,0,45),at=pair(z)))
+base = layer(4.5,14,7) | color(0.23,0.36,0.53)
+mid = layer(4.06,7,17.5) | color(0.31,0.44,0.59)
+upper = layer(3.58,5,23.5) | color(0.37,0.53,0.72)
+high = layer(3.05,3.8,27.9) | color(0.53,0.63,0.78)
+neck = layer(2.48,2.2,30.9) | color(0.61,0.66,0.8)
+crown = cone(1.45,0.57,2.4,segs=16,at=pair(33.2)) | color(0.81,0.76,0.73)
+mast = cone(0.46,0.06,3.9,segs=12,at=pair(36.35)) | color(0.97,0.88,0.8)
+bridge = box(6.2,1.1,1.12,at=(0,0,15.2)) | color(0.53,0.62,0.74)
+arch = tube([(-3.9,0,11),(0,0,14.9),(3.9,0,11)],r=0.15) | color(0.8,0.86,0.96)
