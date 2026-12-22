@@ -83,14 +83,14 @@ export function hands(){
       if(k===1){x=s>0?.52-.28*push:.41;y=s>0?-.44:-.68;z=.91;twist=-.81}
       if(k===2){x=t<.3?.17:.38;y=-.47;z=t<.3?.25:1.2;twist=.9}
       if(k===3){x=s>0?.24:.83;y=s>0?-.47:-.65;z=.36;twist=.3}
-      if(k===4){x=s===1?.54:.23;y=s===1?-.52:-.07-push*.58;z=s===1?1.26:1.91;twist=-1.53}
+      if(k===4){x=s===1?.52:.35;y=s===1?-.45:-.19-push*.42;z=s===1?.94:1.16;twist=-.46}
       if(k===5){x=.18;y=-.48;z=.24;twist=.79}
       if(k===6){x=.23;y=-.29;z=1.41;twist=1.2}
       const scale=Math.min(1,aspect*.9)
       arm.scale.set(s*scale,scale,scale)
       arm.position.set(s*mix(aspect*.55,x*scale),mix(-.65+.013*Math.sin(2*time+s),y*scale)-.42*(1-scale),-1.75-push*.28)
       arm.rotation.set(mix(-.21,-.15-push*.4),s*mix(.38,twist),s*mix(.72,z))
-      palm.rotation.z=s===1?-.07:.07
+      palm.rotation.z=k===4?mix(0,s>0?.26:-.58):s===1?-.07:.07
       light.color.set(cast?.color||0xffce6a)
       fingers.forEach((chain,i)=>{
         let curl=mix(poses[0][i]+.05*Math.sin(time*2+i+s),poses[k][i])

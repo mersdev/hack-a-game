@@ -3,15 +3,17 @@ import {city,districts,group,mesh,glow,basic,box} from './city.js'
 const $=id=>document.getElementById(id)
 const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true})
 renderer.autoClear=false
+const shot=new T.PerspectiveCamera(56,1,.05,200)
 const camera=new T.PerspectiveCamera(62,1,.05,260)
 camera.position.y=2.3;camera.rotation.x=-.115
 const scene=new T.Scene()
 let district=0
+const labels=['Chain lightning','Area burn','Pierce & push','Time stop','Mass slash','Lava burst']
 const skyline=await city(renderer,camera)
 function resize(){
   renderer.setPixelRatio(Math.min(1.6,devicePixelRatio))
   renderer.setSize(innerWidth,innerHeight,false)
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+  shot.aspect=camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
   renderer.autoClear=true;scene.background=skyline(district);renderer.autoClear=false
   renderer.render(scene,camera)
 }
@@ -29,7 +31,7 @@ for(const s of [-1,1]){
   light.position.set(s,1,-.5);scene.add(light)
 }
 const V=T.Vector3
-let audio,muted=false,time=0,wave=1,hp=100,started=false,casting=null,selected=0
+let audio,muted=false,time=0,wave=1,hp=100,started=false,casting=null,lastAttack=0
 let enemies=[],effects=[],cool=moves.map(()=>0),delay=0,flash=0,usingCamera=false
 let aim=new T.Vector2(),notice
 const modal=document.querySelector('dialog')
@@ -39,7 +41,9 @@ function message(text){
 }
 function hint(cam=usingCamera){
   usingCamera=cam
-  $('hint').textContent=cam?'Hold a sign to cast  ·  G for signs':started?'':matchMedia('(pointer:coarse)').matches?'Tap a move to cast':'Click a spirit or building   ·   1–6 Cast   ·   G Guide'
+  document.body.classList.toggle('tracking',cam)
+  $('hint').textContent=cam?'Hold the sign on a tile to cast':'Tap a move or press 1–6 to cast'
+  buttons.forEach((b,i)=>b.querySelector('small').textContent=cam?moves[i][2]:labels[i])
 }
 function tone(freq,end,seconds,type='sine',vol=.09){
   if(muted||!audio)return
@@ -82,9 +86,11 @@ function show(title,body,actions){
 }
 $('location').onclick=()=>show('Choose district','<p>Change the skyline without losing your progress.</p>',districts.map((d,i)=>[d,()=>changeDistrict(i)]))
 function guide(){
-  show('Move guide','<p>Defend Kuala Lumpur for six waves. Aim at a spirit or building and click to cast. Scroll to select. Keys 1–6 and move tiles fire immediately.</p>'+
-  moves.map(([name,c,sign,desc],i)=>'<div class="row"><b style="color:'+c+'">'+(i+1)+' '+name+'</b><span>'+sign+'</span><span>'+desc+'</span></div>').join('')+
-  '<p>Enable Gestures for local camera tracking and auto-aim. Face your palm toward the camera. Hold a sign, then lower your hand or change signs. Horns uses index and pinky. Three uses index, middle and ring. Add a second open palm for extra power. Two V signs cast Shrine. Two fists cast Iron Mountain.</p>',[['Got it']])
+  const cameraTip=usingCamera?'Hold a sign until it casts. Lower your hand to repeat. Two V signs also cast Shrine. Two fists cast Iron Mountain.':'Select Gestures to use your camera. The signs will appear on the move tiles.'
+  show('How to play','<p>Stop the spirits before they reach you. Survive six waves.</p><p>Tap a move or press its number. Attacks aim automatically. A countdown shows when you can use that move again.</p>'+
+  moves.map(([name,c,sign,desc],i)=>(i===0?'<h3>Targeted attacks</h3>':i===3?'<h3>Domains · All spirits</h3>':'')+
+  '<div class="row"><b style="color:'+c+'">'+(i+1)+' '+name+'</b><span>'+labels[i]+'</span><span>'+(usingCamera?sign:desc)+'</span></div>').join('')+
+  '<p>Click a spirit or building to aim your last targeted attack.</p><p>'+cameraTip+'</p>',[['Got it']])
 }
 $('guide').onclick=guide
 function pause(){show('Paused','Wave '+wave+' / 6 · '+districts[district],[['Resume'],['Move guide',guide],['Restart',reset]])}
@@ -104,25 +110,30 @@ function spawn(){
   delay=0;vitality();hint()
 }
 function reset(){
-  realm?.draw(5);realm=null
+  realm?.draw(5);realm=null;cinema(false)
   clearCity();resize()
   enemies.forEach(removeSpirit);enemies=[]
   effects.forEach(f=>f.draw(10));effects=[];casting=null
-  wave=1;hp=100;selected=0;started=false;cool.fill(0);flash=0;message('');spawn()
+  wave=1;hp=100;lastAttack=0;started=false;cool.fill(0);flash=0;message('');spawn()
 }
 function center(e){return e.root.position.clone().add(new V(0,e.face.position.y*e.size,0))}
 function fire(i,auto=false,boost=false){
   if(modal.open||!enemies.length||hp<=0||casting?.age<.78||cool[i]>0)return false
-  if(realm&&i>=3)return false
-  started=true;hint();selected=i
+  if(realm)return false
+  started=true;hint()
   const [name,color,,,cd]=moves[i]
   if(i>=3){
-    realm={i,age:0,color,draw:expand(scene,i-3,color),boost,target:new V(0,1,-12),victims:[...enemies]}
+    realm={i,age:0,color,draw:expand(scene,i-3,color,shot,enemies),boost,target:new V(0,1,-12),victims:[...enemies]}
     casting=realm;cool[i]=cd
-    message('领域展开 · '+name+' · '+moves[i][3].split(' · ')[0])
-    tone(63,244,1.4,'triangle',.26)
+    document.body.classList.add('casting-domain')
+    $('cinema').style.setProperty('--tint',color)
+    $('cinema').innerHTML='<div><small>领域展开 &nbsp; / &nbsp; DOMAIN EXPANSION</small><b>'+name+'</b><span>'+moves[i][3].split(' · ')[0]+'</span></div>'
+    message('')
+    tone(63,[580,142,86][i-3],1.85,'triangle',.25)
+    tone([920,188,82][i-3],[68,39,24][i-3],3.28,i===3?'sine':'sawtooth',.075)
     return true
   }
+  lastAttack=i
   const score=e=>{
     const p=center(e).project(camera)
     return auto?-e.root.position.z:Math.hypot((p.x-aim.x)*camera.aspect,p.y-aim.y)
@@ -141,8 +152,13 @@ function fire(i,auto=false,boost=false){
   casting={i,color,age:0,draw,victims,target,boost,direct:building?.b}
   effects.push(casting)
   cool[i]=cd
-  tone([420,145,350][i],900+i*110,.47,'triangle',.14)
-  if(boost)message(name+' · Empowered')
+  if(i===0){
+    tone(2400,520,.28,'sawtooth',.055)
+    tone(780,2100,.57,'triangle',.06)
+  }else if(i===1)tone(185,40,.85,'sawtooth',.13)
+  else for(const hz of [294,302,440])tone(hz,hz*2.3,.72,'sine',.064)
+  message(name+' · '+labels[i]+(boost?' +':''))
+  clearTimeout(notice);notice=setTimeout(()=>$('message').textContent='',1000)
   return true
 }
 function impact(f){
@@ -178,8 +194,8 @@ const dust=new T.Points(geometry,new T.PointsMaterial({size:.042,color:0xffcf79,
 scene.add(dust)
 const buttons=moves.map(([name,c,sign,desc,cd,icon],i)=>{
   const b=document.createElement('button')
-  b.className='move';b.title=sign+' · '+desc;b.style.setProperty('--c',c)
-  b.innerHTML='<kbd>'+(i+1)+'</kbd><svg viewBox="0 0 72 72" fill="currentColor">'+icon+'</svg>'+name+'<em></em>'
+  b.className='move';b.title=desc;b.style.setProperty('--c',c)
+  b.innerHTML='<kbd>'+(i+1)+'</kbd><svg viewBox="0 0 72 72" fill="currentColor">'+icon+'</svg>'+name+'<small></small><em></em>'
   b.onclick=()=>fire(i,true);$('moves').append(b);return b
 })
 function aimAt(e){
@@ -187,8 +203,7 @@ function aimAt(e){
   $('reticle').style.left=e.clientX+'px';$('reticle').style.top=e.clientY+'px'
 }
 $('world').onpointermove=aimAt
-$('world').onpointerdown=e=>{if(!e.button){aimAt(e);fire(selected)}}
-$('world').onwheel=e=>{selected=(selected+(e.deltaY>0?1:5))%6}
+$('world').onpointerdown=e=>{if(!e.button){aimAt(e);fire(lastAttack)}}
 window.addEventListener('keydown',e=>{
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
   unlock()
@@ -196,12 +211,17 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape')pause()
   if(e.code==='KeyG')guide()
   if(e.code==='KeyM')toggleSound()
-  if(/^[1-6]$/.test(e.key))fire(+e.key-1)
-  if(e.code==='Space'){e.preventDefault();fire(selected,true)}
+  if(/^[1-6]$/.test(e.key))fire(+e.key-1,true)
+  if(e.code==='Space'){e.preventDefault();fire(lastAttack,true)}
 })
-import {expand} from './domains.js'
+import {expand,cutAt,strikeAt} from './domains.js'
 let realm=null
-const track=gestures(fire,message,hint,()=>modal.open)
+function cinema(on){
+  if(!realm)document.body.classList.remove('casting-domain')
+  document.body.classList.toggle('showing-domain',on)
+  for(const ruin of ruins)ruin.root.visible=!on
+}
+const track=gestures(fire,message,hint,()=>modal.open||!!realm)
 function end(win){
   show(win?'City protected':'Overrun',win?'All six waves cleared. Kuala Lumpur is safe.':'You reached wave '+wave+' in '+districts[district]+'.',[['Play again',reset]])
 }
@@ -219,8 +239,13 @@ function update(dt){
   })
   if(realm){
     realm.age+=dt
-    if(realm.age>=1.94&&!realm.hit){realm.hit=true;impact(realm)}
+    if(realm.age>=cutAt&&realm.age-dt<cutAt){
+      tone(102,28,2.44,'sine',.25)
+      if(realm.i===3)for(const freq of [330,495,660])tone(freq,freq*1.02,3.5,'sine',.045)
+    }
+    if(realm.age>=strikeAt&&!realm.hit){realm.hit=true;impact(realm)}
     if(!realm.draw(realm.age))realm=null
+    cinema(!!realm&&realm.age>=cutAt)
   }
   if(casting?.age>1.03)casting=null
   for(let e of [...enemies]){
@@ -252,7 +277,7 @@ function update(dt){
     cool[i]=Math.max(0,cool[i]-dt)
     const text=cool[i]?cool[i].toFixed(1):''
     if(b.lastChild.textContent!==text)b.lastChild.textContent=text
-    b.classList.toggle('active',i===selected)
+    b.classList.toggle('active',i===lastAttack)
     b.classList.toggle('locked',!!realm&&i>=3)
   })
 }
@@ -262,8 +287,10 @@ function frame(now){
   const dt=Math.min(.08,(now-previous)/1000);previous=now
   track(now)
   if(!modal.open)update(dt)
-  renderer.clear();renderer.render(scene,camera)
-  drawHands(renderer,time,camera.aspect,casting)
+  const wide=realm&&realm.age>=cutAt
+  renderer.shadowMap.enabled=!!wide
+  renderer.clear();renderer.render(scene,wide?shot:camera)
+  if(!wide)drawHands(renderer,time,camera.aspect,casting)
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

@@ -1,3 +1,4 @@
+import {plasma} from './atmosphere.js'
 import * as T from 'three'
 import {mesh,group,basic,glow} from './city.js'
 const V=T.Vector3,pi=Math.PI,rand=Math.random,up=new V(0,1,0)
@@ -6,6 +7,7 @@ export function dispose(root){
   root.removeFromParent()
   const materials=new Set(),geometries=new Set()
   root.traverse(o=>{
+    if(o.userData.shared)return
     if(o.geometry&&!o.isSprite)geometries.add(o.geometry)
     if(o.material)materials.add(o.material)
     if(o.isInstancedMesh)o.dispose()
@@ -21,9 +23,9 @@ export function effect(scene,i,color,target,victims,powered){
   const hit=target.clone()
   impact.position.copy(hit)
   const light=glow(impact,0,0,.23,12,color)
-  const core=mesh(cast,new T.SphereGeometry(.86,32,24),i===1?basic(0xffc531):hot)
-  glow(cast,0,0,.2,i===4?10:7,color)
-  glow(cast,0,0,.87,3.3,color,.83)
+  if(i===0)mesh(cast,new T.SphereGeometry(.86,32,24),hot)
+  glow(cast,0,0,-.18,i===1?8:5.8,color)
+  if(i===0)glow(cast,0,0,.87,3.3,color,.83)
   const debris=new T.OctahedronGeometry()
   const sparks=Array.from({length:85},(_,j)=>{
     const v=new V().randomDirection().multiplyScalar(2+rand()*6)
@@ -32,7 +34,7 @@ export function effect(scene,i,color,target,victims,powered){
     return {v,o}
   })
   const wave=mesh(impact,new T.TorusGeometry(1,.015,6,90),fade)
-  wave.rotation.x=pi/2
+  wave.rotation.x=i===2?.16:pi/2
   const shell=mesh(impact,new T.SphereGeometry(1,30,20),fade)
   const update=[]
   if(i===0){
@@ -64,22 +66,38 @@ export function effect(scene,i,color,target,victims,powered){
     })
   }
   if(i===1){
-    const materials=[basic(0xff5214),basic(0xff8622),basic(0xffda58)]
-    for(let j=0;j<50;j++){
-      const o=mesh(root,debris,materials[j%3])
+    for(let j=0;j<8;j++){
+      const flame=plasma(root,0)
       update.push((t,u,f,flight)=>{
-        const s=(j/50+t*2)%1
-        o.position.lerpVectors(origin,cast.position,1-s*.95)
-        const width=cast.scale.x*(1-s)
-        o.position.x+=width*Math.sin(21*j+t*4)
-        o.position.y+=width*Math.cos(21*j+t*4)+u*1.6
-        o.scale.set(.58*width,.63*width,1.4*width)
-        o.rotation.z=j+3*t
+        const s=j/8
+        flame.position.lerpVectors(origin,cast.position,1-s*.8)
+        const width=(.09+Math.pow(flight,2)*3.8)*clamp(t*3)*f*(1-s)*size
+        flame.scale.set(width,width*(1+.37*u),1)
+        flame.position.y+=u*1.9+.06*Math.sin(18*t+j)
+        flame.material.uniforms.t.value=t+j*.36
+      })
+    }
+    for(let j=0;j<5;j++){
+      const cloud=plasma(impact,2)
+      cloud.position.set(3.2*Math.sin(j*2.1),0,-2)
+      update.push((t,u)=>{
+        cloud.position.y=3*u;cloud.scale.setScalar(Math.sin(pi*u)*3.4)
+        cloud.material.uniforms.t.value=t+j
       })
     }
   }
   if(i===2){
-    for(let j=0;j<32;j++){
+    const spin=plasma(cast,1);spin.scale.setScalar(1.25)
+    update.push(t=>spin.material.uniforms.t.value=t)
+    for(let j=0;j<6;j++){
+      const twist=mesh(root,new T.TorusGeometry(1,.018,6,64,4.6),j%2?tint:hot)
+      update.push((t,u,f,flight)=>{
+        twist.position.lerpVectors(origin,cast.position,.23+j*.15)
+        twist.scale.setScalar((.15+j*.16)*flight*f)
+        twist.rotation.set(.18*j,.18,12*t+j)
+      })
+    }
+    for(let j=0;j<19;j++){
       const o=mesh(cast,new T.TorusGeometry(.91+j*.015,.012+(j%3)*.008,4,56,pi*(.52+rand())),j%4?tint:hot)
       update.push(t=>o.rotation.set(j*1.74+t*3,j*.129+t*6,17*t+j))
     }
@@ -97,7 +115,7 @@ export function effect(scene,i,color,target,victims,powered){
     impact.visible=t>=.7
     light.material.opacity=f;fade.opacity=.42*f*f
     wave.scale.setScalar(6*Math.sqrt(u))
-    shell.scale.setScalar(4*Math.sqrt(u))
+    shell.scale.setScalar((i===1?5:2.7)*Math.sqrt(u))
     for(const {o,v} of sparks){
       o.position.copy(v).multiplyScalar(Math.sqrt(u))
       o.scale.set(.05*f,.47*f,.05*f)
