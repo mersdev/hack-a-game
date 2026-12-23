@@ -82,9 +82,6 @@ export function award(hp,replay){
     link.download='Shinjuku-'+serial+'.png'
     link.click()
   }
-  document.getElementById('replay').onclick=()=>{
-    victory.close()
-    replay()
-  }
+  document.getElementById('replay').onclick=replay
   victory.showModal()
 }

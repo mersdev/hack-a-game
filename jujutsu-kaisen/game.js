@@ -267,18 +267,10 @@ function cinema(on){
 const controls=gestures(fire,message,hint,()=>modal.open||!!realm)
 function end(win){
   started=false
-  if(!win){
-    show('Overrun','You reached wave '+wave+' in '+districts[district]+'.',[['Play again',reset]])
-    return
-  }
-  const resumeCamera=usingCamera
   controls.disable()
-  award(hp,()=>{
-    if(resumeCamera)controls.enable().then(error=>{if(error)message(error)})
-    reset()
-    previous=performance.now()
-    requestAnimationFrame(frame)
-  })
+  const restart=()=>location.reload()
+  if(win)award(hp,restart)
+  else show('Overrun','You reached wave '+wave+' in '+districts[district]+'.',[['Restart Game',restart]])
 }
 modal.oncancel=e=>{if(hp<=0||(!enemies.length&&wave===6))e.preventDefault()}
 window.addEventListener('blur',()=>{if(started&&!modal.open)pause()})
@@ -370,7 +362,7 @@ function frame(now){
   }
   controls.track(now)
   if(!modal.open)update(dt)
-  if($('victory').open)return
+  if(!started)return
   const wide=realm&&realm.age>=cutAt
   renderer.shadowMap.enabled=!!wide
   renderer.clear();renderer.render(scene,wide?shot:camera)
