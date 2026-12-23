@@ -1,16 +1,16 @@
 # Dusk Seal
 
-Defend Kuala Lumpur against six waves of spirits in this Jujutsu Kaisen-inspired browser game. Pull enemies together with Blue, knock them back with Red, or fire Hollow Purple through a crowd.
+Defend Shinjuku, Tokyo against six waves of spirits in this Jujutsu Kaisen-inspired browser game. Pull enemies together with Blue, knock them back with Red, or fire Hollow Purple through a crowd.
 
 **[Play Dusk Seal](https://mersdev.github.io/hack-a-game/jujutsu-kaisen/)** · [Controls and hand seals](../jujutsu-kaisen/README.md) · [Game files](../jujutsu-kaisen/)
 
-[![Dusk Seal gameplay in Kuala Lumpur](../jujutsu-kaisen/preview.png)](https://mersdev.github.io/hack-a-game/jujutsu-kaisen/)
+[![Dusk Seal gameplay in Shinjuku, Tokyo](../jujutsu-kaisen/preview.png)](https://mersdev.github.io/hack-a-game/jujutsu-kaisen/)
 
 ## First wave
 
 Press **1–3** or tap an attack to start. Click a target to aim your last attack. Press **G** for the move guide or **Esc** to pause.
 
-The three attacks work without a camera. To cast a Domain Expansion, enable **Gestures** and press **4–6** to learn the two-handed seals.
+On mobile, tap any of the six moves to cast without a camera. To cast a Domain Expansion on desktop, enable **Gestures** and press **4–6** to learn the two-handed seals.
 
 ## Run locally
 

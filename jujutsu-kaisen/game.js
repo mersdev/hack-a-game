@@ -9,10 +9,15 @@ camera.position.y=2.3;camera.rotation.x=-.115
 const scene=new T.Scene()
 let district=0
 const labels=['Pull inward','Push away','Pierce','Two V signs','Two horns','Two threes']
-const skyline=await city(renderer,camera)
+const touch=matchMedia("(any-pointer: coarse)")
+const skyline=city(renderer,camera)
+let enemies=[]
 function resize(){
-  renderer.setPixelRatio(Math.min(1.6,devicePixelRatio))
+  renderer.setPixelRatio(Math.min(touch.matches?1.25:1.6,devicePixelRatio))
   renderer.setSize(innerWidth,innerHeight,false)
+  const oldScale=Math.min(1,camera.aspect*.91)
+  for(const e of enemies)e.x*=Math.min(1,innerWidth/innerHeight*.91)/oldScale
+  camera.fov=innerWidth<innerHeight?78:62
   shot.aspect=camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
   renderer.autoClear=true;scene.background=skyline(district);renderer.autoClear=false
   renderer.render(scene,camera)
@@ -32,7 +37,7 @@ for(const s of [-1,1]){
 }
 const V=T.Vector3
 let audio,muted=false,time=0,wave=1,hp=100,started=false,casting=null,lastAttack=0
-let enemies=[],effects=[],cool=moves.map(()=>0),delay=0,flash=0,usingCamera=false
+let effects=[],cool=moves.map(()=>0),delay=0,flash=0,usingCamera=false
 let aim=new T.Vector2(),notice
 const modal=document.querySelector('dialog')
 function message(text){
@@ -42,8 +47,8 @@ function message(text){
 function hint(cam=usingCamera){
   usingCamera=cam
   document.body.classList.toggle('tracking',cam)
-  $('hint').textContent=cam?'Domains · Match both hands, then touch index tips':'1–3 Cast   ·   4–6 Learn a two-hand seal'
-  buttons.forEach((b,i)=>b.querySelector('small').textContent=cam?moves[i][2]:labels[i])
+  $('hint').textContent=cam?'Domains · Match both hands, then touch index tips':touch.matches?'Tap a move to cast · Tap a spirit to aim':'1–3 Cast   ·   4–6 Learn a two-hand seal'
+  buttons.forEach((b,i)=>b.querySelector('small').textContent=cam?moves[i][2]:touch.matches&&i>=3?["Void","Shrine","Mountain"][i-3]:labels[i])
 }
 function tone(freq,end,seconds,type='sine',vol=.09){
   if(muted||!audio)return
@@ -87,7 +92,7 @@ function show(title,body,actions){
 $('location').onclick=()=>show('Choose district','<p>Change the skyline without losing your progress.</p>',districts.map((d,i)=>[d,()=>changeDistrict(i)]))
 function guide(){
   show('How to play','<p>Stop six waves. Press 1–3 or tap an attack to auto-aim. Click a spirit or building to aim it yourself.</p>'+
-  moves.map(([name,c,sign,desc],i)=>(i===3?'<h3>领域展开 · Camera required</h3><p>Start apart. Show the same sign on both hands, touch index tips and hold for 0.8 seconds.</p>':'')+
+  moves.map(([name,c,sign,desc],i)=>(i===3?'<h3>领域展开 · Touch or camera</h3><p>Tap a domain on a touchscreen. For gestures, start apart. Show the same sign on both hands, touch index tips and hold for 0.8 seconds.</p>':'')+
   '<div class="row"><b style="color:'+c+'">'+(i+1)+' '+name+'</b><span>'+(i<3?sign:domainSigns[i-3])+'</span><span>'+desc+'</span></div>').join('')+
   '<p>For Hollow Purple, touch thumb to index with the other three fingers straight. Lower hands to reset.</p>',[['Got it']])
 }
@@ -200,7 +205,7 @@ const buttons=moves.map(([name,c,sign,desc,cd,icon],i)=>{
   const b=document.createElement('button')
   b.className='move';b.title=i<3?desc:'Learn seal · '+desc;b.style.setProperty('--c',c)
   b.innerHTML='<kbd>'+(i+1)+'</kbd><svg viewBox="0 0 72 72" fill="currentColor">'+icon+'</svg>'+name+'<small></small><em></em>'
-  b.onclick=()=>fire(i,true);$('moves').append(b);return b
+  b.onclick=e=>fire(i,true,e.pointerType==="touch"||touch.matches);$('moves').append(b);return b
 })
 function aimAt(e){
   aim.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
@@ -227,7 +232,7 @@ function cinema(on){
 }
 const track=gestures(fire,message,hint,()=>modal.open||!!realm)
 function end(win){
-  show(win?'City protected':'Overrun',win?'All six waves cleared. Kuala Lumpur is safe.':'You reached wave '+wave+' in '+districts[district]+'.',[['Play again',reset]])
+  show(win?'City protected':'Overrun',win?'All six waves cleared. Shinjuku is safe.':'You reached wave '+wave+' in '+districts[district]+'.',[['Play again',reset]])
 }
 modal.oncancel=e=>{if(hp<=0||(!enemies.length&&wave===6))e.preventDefault()}
 window.addEventListener('blur',()=>{if(started&&!modal.open)pause()})

@@ -1,6 +1,5 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-export const districts=['Bukit Bintang','KLCC','TRX']
+export const districts=['歌舞伎町','新宿御苑','西新宿']
 export const basic=color=>new T.MeshBasicMaterial({color})
 export function mesh(parent,geo,mat,x=0,y=0,z=0){
   let obj=new T.Mesh(geo,mat)
@@ -86,7 +85,7 @@ function ad(text,bg,light,art){
       c.fillRect(58,509,226,13)
     }
     c.shadowColor=bg;c.shadowBlur=12;c.fillStyle='white'
-    c.font='900 42px Arial';c.fillText('K U A L A    L U M P U R',58,90)
+    c.font='900 42px Arial';c.fillText('T O K Y O   /   新 宿',58,90)
     const lines=text.split('|')
     c.font='italic 1000 175px Arial'
     lines.forEach((l,i)=>c.fillText(l,45,lines.length===1?382:293+165*i,920))
@@ -94,35 +93,7 @@ function ad(text,bg,light,art){
   })
   return new T.MeshBasicMaterial({map})
 }
-function towerDetails(g,trx){
-  const silver=basic(0xaad9ff),snow=basic(0xfff4d9),aqua=basic(0x60faff)
-  if(trx){
-    for(let i=0;i<8;i++){
-      const wall=group(g);wall.rotation.y=i*pi/4
-      for(let j=-2;j<=2;j++)box(wall,j===-2?aqua:silver,j*.59,16,3.32,.038,32,.045).rotation.x=-.017
-      for(let j=0;j<4;j++)box(wall,j%2?snow:aqua,-1.07+j*.72,35.1,3.28,.087,5.55,.1).rotation.z=j%2?.14:-.14
-    }
-    glow(g,0,35,4,21,0x62dfff,.58)
-    return
-  }
-  for(let s of sides){
-    for(let i=0;i<83;i++){
-      const y=i*.39,w=y<14?4.5:y<21?4.06:y<26?3.58:y<29.8?3.05:2.48
-      for(let j=0;j<2;j++)box(g,i%4?silver:snow,4.4*s,y,0,w+.14,.135,w+.14).rotation.y=j*pi/4
-    }
-    for(let i=0;i<10;i++){
-      let r=1.5-i*.125
-      mesh(g,new T.CylinderGeometry(r,r,.13,16),snow,s*4.4,32+i*.33)
-    }
-    box(g,snow,4.4*s,36,0,.17,4.7,.17)
-    glow(g,4.4*s,38.35,.2,2.6,0xff3644)
-    glow(g,4.4*s,33,1.7,12,0xffc890,.55)
-  }
-  for(let i=0;i<3;i++)box(g,snow,0,14.68+i*.51,.59,5,.1,.12)
-}
-export async function city(renderer,camera){
-  const loader=new GLTFLoader()
-  const models=await Promise.all(['towers','trx'].map(k=>loader.loadAsync('assets/'+k+'.glb')))
+export function city(renderer,camera){
   const world=new T.Scene(),skybox=mesh(world,new T.PlaneGeometry(420,210),new T.MeshBasicMaterial({map:sky(),fog:false}),0,16,-144)
   world.fog=new T.FogExp2(0x9563ac,.0076)
   world.add(new T.HemisphereLight(0xfffaff,0x7a84ed,2.4))
@@ -132,14 +103,11 @@ export async function city(renderer,camera){
     const root=group(world)
     root.add(...nodes);blocks.push(root);return root
   }
-  const landmarks=models.map(({scene},i)=>{
-    world.add(scene);towerDetails(scene,i);return scene
-  })
   const mats=[0,1,2,3].map(facade),dark=basic(0x101225),stone=basic(0x45425e),white=basic(0xfff5cb),pink=basic(0xff257f),blue=basic(0x48dfff),amber=basic(0xffae43)
-  const signs=districts.map((d,i)=>ad(i?d:'BUKIT|BINTANG','#721fa1','#ffd081',true))
+  const signs=districts.map((d,i)=>ad(d+'|SHINJUKU','#721fa1','#ffd081',true))
   const billboard=box(world,signs[0],-8.65,6.45,-18,5.5,3.44,.32)
   billboard.rotation.y=.49
-  const otherAds=[ad('KOPI','#ef3834','#ffb839'),ad('MALAM','#263dfe','#28fbe2'),ad('KL  88','#0073ba','#5ffff0'),ad('JALAN','#f55041','#ffdb5e',true)]
+  const otherAds=[ad('珈琲','#ef3834','#ffb839'),ad('カラオケ','#263dfe','#28fbe2'),ad('新宿駅','#0073ba','#5ffff0'),ad('ラーメン','#f55041','#ffdb5e',true)]
   for(let s of sides){
     for(let i=0;i<34;i++){
       const start=world.children.length
@@ -210,11 +178,29 @@ export async function city(renderer,camera){
     for(let j=0;j<5;j++)box(rail,dark,5.93,7.28,z-2.4+j*1.2,.05,.9,1)
     for(let j of sides)glow(rail,7+j*.69,6.52,z+3.2,1.6,0xffbf6d)
   }
-  // KL Tower
-  const needle=group(world,-13,0,-74)
-  mesh(needle,new T.CylinderGeometry(.44,.89,21,14),stone,0,10.5)
-  for(let j=0;j<7;j++)mesh(needle,new T.CylinderGeometry(1.5+Math.sin(j*.54),1.4+Math.sin(j*.54),.45,24),[stone,pink,white,dark,blue,white,stone][j],0,21+.45*j)
-  box(needle,white,0,27,0,.16,7,.16);glow(needle,0,30.5,0,2,0xff2139)
+  // Tokyo Metropolitan Government Building and the red Ichibangai gate
+  const hall=group(world,0,0,-80)
+  box(hall,mats[2],0,10,0,17,20,9)
+  const gate=group(world,0,0,-24)
+  for(const side of sides){
+    const x=side*5
+    box(hall,mats[2],x,25,0,6,11,8)
+    box(hall,stone,x,31,0,5,2,6)
+    for(let j=-2;j<=2;j++)box(hall,stone,x+j,15,4.52,.22,31,.3)
+    glow(hall,x,32,0,2,0xff2139)
+    box(gate,dark,x,4,0,.55,8,.6)
+    box(gate,basic(0xff2233),x,4,.33,.28,8,.1)
+    for(let j=0;j<8;j++)box(gate,white,x,j+.6,.41,.12,.15,.1)
+  }
+  const red=basic(0xff162c)
+  box(gate,red,0,7,0,11.4,2.1,.6)
+  const panel=texture(1024,160,c=>{
+    c.fillStyle='#b30722';c.fillRect(0,0,1024,160)
+    c.fillStyle='#fff6d6';c.font='900 116px sans-serif';c.textAlign='center'
+    c.fillText('歌 舞 伎 町 一 番 街',512,122,990)
+  })
+  box(gate,new T.MeshBasicMaterial({map:panel}),0,7,.35,10.7,1.65,.1)
+  for(let j=-10;j<=10;j++)box(gate,white,j*.52,7.93,.38,.17,.12,.1)
   const park=group(world),exchange=group(world)
   const leaves=[0x15354b,0x265169,0x2f7464,0x163150].map(color=>new T.MeshStandardMaterial({color,flatShading:true}))
   const glass=basic(0x243455),edge=basic(0xffd394)
@@ -250,7 +236,7 @@ export async function city(renderer,camera){
     }
   }
   function kGlass(j){return j%3?mats[1]:mats[3]}
-  const trxSign=box(exchange,ad('TRX','#174260','#ffe0a5'),7,6.12,-16,5.3,3.31,.25)
+  const trxSign=box(exchange,ad('都庁前','#174260','#ffe0a5'),7,6.12,-16,5.3,3.31,.25)
   trxSign.rotation.y=-1.32
   const mirror=new T.WebGLRenderTarget(1,1),background=new T.WebGLRenderTarget(1,1)
   const noise=texture(1024,1024,(c,w,h)=>{
@@ -278,7 +264,7 @@ export async function city(renderer,camera){
     }`
   }),0,0,-63)
   road.rotation.x=-pi/2
-  blocks.push(...landmarks,needle,rail,exchange)
+  blocks.push(hall,gate,rail,exchange)
   const ray=new T.Raycaster()
   const bounds=new Map()
   function render(district){
@@ -289,9 +275,8 @@ export async function city(renderer,camera){
     billboard.material=signs[district]
     billboard.position.x=district===2?-7.06:-8.65
     billboard.rotation.y=district===2?1.31:.97
-    landmarks[0].position.set(district===2?-12:district===1?0:1,-2,district===1?-93:-104)
-    landmarks[1].position.set(district===2?1:19,-3,district===2?-96:-110)
-    needle.position.x=district===2?10:-10
+    gate.visible=district===0&&!damage.has(gate)
+    hall.position.x=[-15,13,0][district]
     const size=renderer.getDrawingBufferSize(new T.Vector2())
     background.setSize(size.x,size.y);mirror.setSize(Math.floor(size.x*.7),Math.floor(size.y*.7))
     backCam.copy(camera);backCam.position.y*=-1;backCam.rotation.x*=-1;backCam.updateMatrixWorld()

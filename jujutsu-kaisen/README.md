@@ -1,6 +1,6 @@
 # Dusk Seal
 
-An original first-person wave defense game set in a stylized Kuala Lumpur. The three districts are artistic interpretations. The skyline and street layout are fictional.
+An original first-person wave defense game set in a stylized version of Shinjuku, Tokyo. The three districts are artistic interpretations. The skyline and street layout are fictional.
 
 ## Play
 
@@ -8,7 +8,7 @@ An original first-person wave defense game set in a stylized Kuala Lumpur. The t
 
 For local play, run `cd jujutsu-kaisen` from the repository root.
 
-Run `npm ci` on a fresh checkout, then `npm start` and open http://127.0.0.1:4173 in Chrome with WebGL 2 enabled. Use `PORT` to choose another local port. Dependencies and the hand model are served locally. The three attacks work without a camera. Domain Expansions require a camera.
+Run `npm ci` on a fresh checkout, then `npm start` and open http://127.0.0.1:4173 in Chrome with WebGL 2 enabled. Use `PORT` to choose another local port. Dependencies and the hand model are served locally. On a touchscreen, tap any of the six moves to cast without a camera.
 
 Protect the city through six waves. Each breach costs 20 vitality. The first cast starts combat. Choose the district under Vitality at any time. Waves cycle through the districts.
 
@@ -24,7 +24,7 @@ Press 1–3 or tap an attack to target the nearest spirit. Click a spirit or bui
 
 ### Domain Expansions
 
-Press 4–6 or tap a domain to see its seal. These shortcuts only open instructions. Select Gestures and allow local camera access to cast.
+Tap a domain to cast directly on a touchscreen. On desktop, press 4–6 to see the seals. To cast with your hands, select Gestures and allow local camera access.
 
 1. Face both palms toward the camera. Start with hands apart. Make the same shape on each hand and fold the other fingers.
 2. Touch the two index fingertips. Keep wrists apart, both hands at the same distance from the camera and both signs steady for 0.8 seconds.
