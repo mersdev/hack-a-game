@@ -1,11 +1,12 @@
-import {moves,classify,signForHands} from './moves.js'
+import {sealTracker} from './moves.js'
 const panel=document.querySelector('aside'),video=panel.querySelector('video'),ctx=panel.querySelector('canvas').getContext('2d')
 const button=document.querySelector('#camera'),status=document.querySelector('#status')
-let tracker,stream,loading=false,pose=-1,since=0,latched=false,previous=0
+const signs=sealTracker()
+let tracker,stream,loading=false,previous=0,frameTime=-1
 function stop(){
   stream?.getTracks().forEach(t=>t.stop())
   video.srcObject=null;stream=null;panel.hidden=true;button.classList.remove('on')
-  latched=false;pose=-1
+  signs.reset();frameTime=-1
 }
 window.addEventListener('pagehide',stop)
 export function gestures(fire,message,hint,paused){
@@ -27,12 +28,14 @@ export function gestures(fire,message,hint,paused){
       panel.hidden=false;button.classList.add('on');hint(true);message('')
       stream.getVideoTracks()[0].onended=()=>{stop();hint(false)}
     }catch(e){
-      stop();message(tracker?'Camera unavailable · Use keys 1–6':'Hand model unavailable · Use keys 1–6')
+      stop();message(tracker?'Camera unavailable · Keys 1–3 still work':'Hand model unavailable · Keys 1–3 still work')
       console.warn(e)
     }finally{button.disabled=false;loading=false}
   }
   return now=>{
-    if(!stream||video.readyState<2||now-previous<70||paused())return
+    if(paused()){signs.reset();return}
+    if(!stream||video.readyState<2||now-previous<60||frameTime===video.currentTime)return
+    frameTime=video.currentTime
     previous=now
     const hands=tracker.detectForVideo(video,now).landmarks
     ctx.clearRect(0,0,320,240)
@@ -46,13 +49,19 @@ export function gestures(fire,message,hint,paused){
       ctx.fillStyle='#fff6b7'
       for(let p of hand){ctx.beginPath();ctx.arc(p.x*320,p.y*240,3,0,Math.PI*2);ctx.fill()}
     }
-    const ids=hands.map(classify)
-    const next=signForHands(ids)
-    const boost=ids.length===2&&ids.includes(2)&&ids.every(id=>id>=0)
-    if(next!==pose){pose=next;since=now;latched=false}
-    if(pose<0){status.textContent='Show a sign · G for guide';return}
-    const progress=Math.min(1,(now-since)/410)
-    status.textContent=moves[pose][0]+(boost?' +':'')+' · '+(latched?'Release':Math.round(progress*100)+'%')
-    if(!latched&&progress===1)latched=fire(pose,true,boost)
+    const result=signs.sample(hands,now,video.videoWidth/video.videoHeight)
+    if(result.join){
+      const [a,b]=hands.map(h=>h[8])
+      ctx.strokeStyle=result.id==null?'#ffb85c':'#70ff9c'
+      ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x*320,a.y*240);ctx.lineTo(b.x*320,b.y*240);ctx.stroke()
+      for(const tip of [a,b]){
+        ctx.beginPath();ctx.arc(tip.x*320,tip.y*240,10,0,Math.PI*2);ctx.stroke()
+      }
+    }
+    status.textContent=result.text
+    if(result.progress===1){
+      if(fire(result.id,true,true))signs.lock()
+      else status.textContent='Recovering · Keep holding'
+    }
   }
 }

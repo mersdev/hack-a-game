@@ -4,27 +4,35 @@ An original first-person wave defense game set in a stylized Kuala Lumpur. The t
 
 ## Play
 
-Run `npm ci` on a fresh checkout, then `npm start` and open http://127.0.0.1:4173 in Chrome with WebGL 2 enabled. Use `PORT` to choose another local port. Dependencies and the hand model are served locally. No camera is required.
+Run `npm ci` on a fresh checkout, then `npm start` and open http://127.0.0.1:4173 in Chrome with WebGL 2 enabled. Use `PORT` to choose another local port. Dependencies and the hand model are served locally. The three attacks work without a camera. Domain Expansions require a camera.
 
 Protect the city through six waves. Each breach costs 20 vitality. The first cast starts combat. Choose the district under Vitality at any time. Waves cycle through the districts.
 
-- Tap a tile or press 1–6 to cast. Targeted attacks automatically aim at the closest spirit. Domains affect the whole wave.
-- Click a building or spirit to manually aim the last targeted attack. Space repeats it with auto-aim. Buildings reset when you change districts or restart.
-- G opens the guide, Esc pauses and M toggles sound.
-- Click Gestures and allow camera access. Show one hand facing the camera, hold for about half a second, then lower it or change signs. Add an open second hand to boost damage. Click Gestures again to stop the camera. Tracking runs locally.
+### Attacks
 
-| Key | Move | Sign |
+Press 1–3 or tap an attack to target the nearest spirit. Click a spirit or building to aim your last attack manually. With Gestures enabled, hold one sign for half a second, then lower your hand to reset.
+
+| Key | Technique | One hand | Effect |
+|---|---|---|---|
+| 1 | Blue | Fist | Pull nearby spirits together |
+| 2 | Red | Point | Push spirits back |
+| 3 | Hollow Purple | OK sign, remaining three fingers extended | Pierce a lane |
+
+### Domain Expansions
+
+Press 4–6 or tap a domain to see its seal. These shortcuts only open instructions. Select Gestures and allow local camera access to cast.
+
+1. Face both palms toward the camera. Start with hands apart. Make the same shape on each hand and fold the other fingers.
+2. Touch the two index fingertips. Keep wrists apart, both hands at the same distance from the camera and both signs steady for 0.8 seconds.
+3. Lower your hands before casting again. The cinematic returns to first person automatically.
+
+| Guide | Domain | Fingers raised on each hand |
 |---|---|---|
-| 1 | Chidori | Point with index |
-| 2 | Fireball Jutsu | Fist |
-| 3 | Rasengan | Open palm |
-| 4 | 无量空处 · Unlimited Void | V sign |
-| 5 | 伏魔御厨子 · Malevolent Shrine | Index and pinky, or two V signs |
-| 6 | 盖棺铁围山 · Coffin of the Iron Mountain | Index, middle and ring, or two fists |
+| 4 | [无量空处 · Unlimited Void](assets/seal-void.jpg) | Index and middle |
+| 5 | [伏魔御厨子 · Malevolent Shrine](assets/seal-shrine.jpg) | Index and pinky |
+| 6 | [盖棺铁围山 · Coffin of the Iron Mountain](assets/seal-mountain.jpg) | Index, middle and ring |
 
-The gesture bindings are simplified controls. Keys 1–3 are focused attacks and keys 4–6 are full-arena Domain Expansions. A domain plays a full-screen third-person sequence and automatically returns to first person. Void immobilizes spirits, Shrine slashes a wide area and Iron Mountain erupts along the street. Use a targeted attack to finish survivors after the camera returns.
-
-The attack animations are original interpretations. Visual references include [VIZ’s clash clip](https://www.youtube.com/watch?v=VBrT4yrT_Xc) and [Fireball Jutsu](https://www.youtube.com/watch?v=ZI-uN5WMaEE). See the [Chidori](https://naruto-official.com/en/news/01_1715) and [Rasengan](https://naruto-official.com/en/news/01_1802) descriptions and the [domain index](https://buzz-beaver.com/en/jujutsu-kaisen/domain-expansions/).
+The two-handed seals are custom game controls. The camera estimates contact from the distance between the fingertips in the image. It cannot verify physical contact. Press G for the guide, Esc to pause and M to toggle sound.
 
 ## Model sources
 

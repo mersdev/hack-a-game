@@ -1,7 +1,7 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {extname} from 'node:path'
-const mime={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.wasm':'application/wasm','.glb':'model/gltf-binary','.ttf':'font/ttf'}
+const mime={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.wasm':'application/wasm','.glb':'model/gltf-binary','.jpg':'image/jpeg','.ttf':'font/ttf'}
 createServer(async(req,res)=>{
   let file=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
   if(!/^(assets\/|node_modules\/(three|@mediapipe)\/|[\w-]+\.(html|css|js)$)/.test(file)||file.includes('..')){

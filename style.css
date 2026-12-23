@@ -96,3 +96,8 @@ dialog p{margin:10px 0;font-size:16px}
   .move svg{width:52%}
 }
 @media(max-width:520px){.move{aspect-ratio:.68;font-size:10px}.move small{font-size:9px}#moves{gap:4px}#cinema>div{bottom:5%}}
+
+.seal-preview{display:block;margin:12px auto;width:100%;height:clamp(115px,24vh,225px);object-fit:cover;object-position:50% 47%;border-radius:8px}
+aside{width:clamp(184px,19vw,290px)}
+#status{font-size:16px}
+@media(max-width:720px){aside{width:154px}#status{font-size:14px}.move small{white-space:normal}}

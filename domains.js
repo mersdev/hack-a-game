@@ -14,7 +14,7 @@ const [armor,shrine,basalt]=await Promise.all(['armor','shrine','basalt'].map(as
 const pi=Math.PI,tau=pi*2,sin=Math.sin,cos=Math.cos
 const clamp=v=>Math.min(1,Math.max(0,v))
 function ease(v){v=clamp(v);return v*v*(3-2*v)}
-export const cutAt=.52, strikeAt=3.15, returnAt=4.55
+export const cutAt=.84, strikeAt=3.15, returnAt=4.55
 
 // Separate camera: the city's cached reflections and aim ray stay in player space.
 export function expand(scene,id,color,cam,victims){

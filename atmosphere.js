@@ -25,11 +25,11 @@ float fbm(vec2 p){
 // Local-space wisps, with a cooler turbulence layer around the white-hot core.
 export function plasma(parent,mode){
   const mat=new T.ShaderMaterial({
-    uniforms:{t:{value:0},mode:{value:mode}},
+    uniforms:{tint:{value:new T.Color(0x6699ff)},t:{value:0},mode:{value:mode}},
     transparent:true,depthWrite:false,side:T.DoubleSide,
     vertexShader:`varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:noise+`
-    uniform float t,mode;varying vec2 v;
+    uniform vec3 tint;uniform float t,mode;varying vec2 v;
     void main(){
       vec2 p=v;float r=length(p);
       vec3 col;float alpha;
@@ -46,8 +46,8 @@ export function plasma(parent,mode){
         vec2 flow=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
         float n=fbm(flow*4.+t);
         float spin=sin(48.*r+11.*n-12.*t);
-        col=mix(vec3(.005,.08,.58),vec3(.04,.88,1.),n+.22*spin);
-        col+=vec3(.87,.99,1.)*(.9*exp(-6.*r*r)+.77*exp(-90.*abs(.79-r))+.33*pow(abs(spin),12.));
+        col=tint*(.29+1.22*n+.41*spin);
+        col+=vec3(.98,.93,1.)*(.66*exp(-11.*r*r)+.77*exp(-90.*abs(.79-r))+.33*pow(abs(spin),12.));
         alpha=1.-smoothstep(.75,.86,r);
       }else{
         float n=fbm(3.8*p+vec2(t*.12,-t*.65));

@@ -8,7 +8,7 @@ const camera=new T.PerspectiveCamera(62,1,.05,260)
 camera.position.y=2.3;camera.rotation.x=-.115
 const scene=new T.Scene()
 let district=0
-const labels=['Chain lightning','Area burn','Pierce & push','Time stop','Mass slash','Lava burst']
+const labels=['Pull inward','Push away','Pierce','Two V signs','Two horns','Two threes']
 const skyline=await city(renderer,camera)
 function resize(){
   renderer.setPixelRatio(Math.min(1.6,devicePixelRatio))
@@ -21,7 +21,7 @@ resize()
 window.addEventListener('resize',resize)
 import {hands} from './hands.js'
 const drawHands=hands()
-import {moves} from './moves.js'
+import {moves,domainSigns} from './moves.js'
 import {gestures} from './gestures.js'
 import {spirit,removeSpirit,animate} from './spirits.js'
 import {collapse,dispose,effect} from './effects.js'
@@ -42,7 +42,7 @@ function message(text){
 function hint(cam=usingCamera){
   usingCamera=cam
   document.body.classList.toggle('tracking',cam)
-  $('hint').textContent=cam?'Hold the sign on a tile to cast':'Tap a move or press 1–6 to cast'
+  $('hint').textContent=cam?'Domains · Match both hands, then touch index tips':'1–3 Cast   ·   4–6 Learn a two-hand seal'
   buttons.forEach((b,i)=>b.querySelector('small').textContent=cam?moves[i][2]:labels[i])
 }
 function tone(freq,end,seconds,type='sine',vol=.09){
@@ -86,11 +86,16 @@ function show(title,body,actions){
 }
 $('location').onclick=()=>show('Choose district','<p>Change the skyline without losing your progress.</p>',districts.map((d,i)=>[d,()=>changeDistrict(i)]))
 function guide(){
-  const cameraTip=usingCamera?'Hold a sign until it casts. Lower your hand to repeat. Two V signs also cast Shrine. Two fists cast Iron Mountain.':'Select Gestures to use your camera. The signs will appear on the move tiles.'
-  show('How to play','<p>Stop the spirits before they reach you. Survive six waves.</p><p>Tap a move or press its number. Attacks aim automatically. A countdown shows when you can use that move again.</p>'+
-  moves.map(([name,c,sign,desc],i)=>(i===0?'<h3>Targeted attacks</h3>':i===3?'<h3>Domains · All spirits</h3>':'')+
-  '<div class="row"><b style="color:'+c+'">'+(i+1)+' '+name+'</b><span>'+labels[i]+'</span><span>'+(usingCamera?sign:desc)+'</span></div>').join('')+
-  '<p>Click a spirit or building to aim your last targeted attack.</p><p>'+cameraTip+'</p>',[['Got it']])
+  show('How to play','<p>Stop six waves. Press 1–3 or tap an attack to auto-aim. Click a spirit or building to aim it yourself.</p>'+
+  moves.map(([name,c,sign,desc],i)=>(i===3?'<h3>领域展开 · Camera required</h3><p>Start apart. Show the same sign on both hands, touch index tips and hold for 0.8 seconds.</p>':'')+
+  '<div class="row"><b style="color:'+c+'">'+(i+1)+' '+name+'</b><span>'+(i<3?sign:domainSigns[i-3])+'</span><span>'+desc+'</span></div>').join('')+
+  '<p>For Hollow Purple, touch thumb to index with the other three fingers straight. Lower hands to reset.</p>',[['Got it']])
+}
+function learnSeal(i){
+  const [name,color,sign,desc]=moves[i]
+  const actions=usingCamera?[['Try it']]:[['Enable gestures',()=>$('camera').click()],['Back']]
+  const image=['void','shrine','mountain'][i-3]
+  show(name,'<p>'+desc+'</p><img class="seal-preview" alt="'+sign+' with index fingertips meeting" src="assets/seal-'+image+'.jpg"><h3 style="color:'+color+'">'+sign+'</h3><p>Raise <b>'+domainSigns[i-3]+'</b> on each hand. Fold the remaining fingers. Start with your hands apart.</p><p>Touch your index fingertips together and hold for <b>0.8 seconds</b>. Keep wrists apart and both hands visible.</p>',actions)
 }
 $('guide').onclick=guide
 function pause(){show('Paused','Wave '+wave+' / 6 · '+districts[district],[['Resume'],['Move guide',guide],['Restart',reset]])}
@@ -117,13 +122,14 @@ function reset(){
   wave=1;hp=100;lastAttack=0;started=false;cool.fill(0);flash=0;message('');spawn()
 }
 function center(e){return e.root.position.clone().add(new V(0,e.face.position.y*e.size,0))}
-function fire(i,auto=false,boost=false){
-  if(modal.open||!enemies.length||hp<=0||casting?.age<.78||cool[i]>0)return false
+function fire(i,auto=false,verified=false){
+  if(i>=3&&!verified){if(!realm&&!modal.open)learnSeal(i);return false}
+  if(modal.open||!enemies.length||hp<=0||casting?.age<(casting?.i===2?1.17:.78)||cool[i]>0)return false
   if(realm)return false
   started=true;hint()
   const [name,color,,,cd]=moves[i]
   if(i>=3){
-    realm={i,age:0,color,draw:expand(scene,i-3,color,shot,enemies),boost,target:new V(0,1,-12),victims:[...enemies]}
+    realm={i,age:0,color,draw:expand(scene,i-3,color,shot,enemies),target:new V(0,1,-12),victims:[...enemies]}
     casting=realm;cool[i]=cd
     document.body.classList.add('casting-domain')
     $('cinema').style.setProperty('--tint',color)
@@ -139,34 +145,32 @@ function fire(i,auto=false,boost=false){
     return auto?-e.root.position.z:Math.hypot((p.x-aim.x)*camera.aspect,p.y-aim.y)
   }
   const ordered=[...enemies].sort((a,b)=>score(a)-score(b)) 
-  const building=i<3&&!auto&&score(ordered[0])>.23?skyline.aim(aim):null
+  const building=!auto&&score(ordered[0])>.23?skyline.aim(aim):null
   const target=building?.p||center(ordered[0])
   const dist=e=>center(e).distanceTo(target)
   let victims=ordered.filter(e=>{
     const p=center(e)
     if(i===2)return Math.abs(p.x-target.x*p.z/target.z)<1.94
-    return dist(e)<[10,6][i]*(boost?1.35:1)
+    return dist(e)<[9,8][i]
   }).sort((a,b)=>dist(a)-dist(b))
-  if(i===0)victims=victims.slice(0,boost?5:3)
-  const draw=effect(scene,i,color,target,victims.map(center),boost)
-  casting={i,color,age:0,draw,victims,target,boost,direct:building?.b}
+  if(i===0)victims=victims.slice(0,4)
+  const draw=effect(scene,i,color,target)
+  casting={i,color,age:0,draw,victims,target,direct:building?.b}
   effects.push(casting)
   cool[i]=cd
-  if(i===0){
-    tone(2400,520,.28,'sawtooth',.055)
-    tone(780,2100,.57,'triangle',.06)
-  }else if(i===1)tone(185,40,.85,'sawtooth',.13)
-  else for(const hz of [294,302,440])tone(hz,hz*2.3,.72,'sine',.064)
-  message(name+' · '+labels[i]+(boost?' +':''))
+  if(i===0)tone(710,63,.85,'sine',.17)
+  else if(i===1)tone(88,530,.63,'triangle',.15)
+  else for(const hz of [180,270,360])tone(hz,540,1.06,'sine',.081)
+  message(name+' · '+labels[i])
   clearTimeout(notice);notice=setTimeout(()=>$('message').textContent='',1000)
   return true
 }
 function impact(f){
-  const {victims,i,boost}=f
-  const damage=[2,4,3,1,5,4][i]+(boost?2:0)
+  const {victims,i}=f
+  const damage=[2,3,5,2,6,5][i]
   tone([240,110,310,640,80,140][i],32,.61,'triangle',.28)
   tone(74,19,.52,'sine',.26)
-  const broken=skyline.destroy(f.target,f.direct,i,boost)
+  const broken=skyline.destroy(f.target,f.direct,i)
   if(broken.length){
     ruins.push(collapse(scene,broken,i))
     resize();tone(84,21,1.32,'sawtooth',.14)
@@ -176,7 +180,7 @@ function impact(f){
     if(!enemies.includes(e))continue
     e.hp-=damage;e.hit=.17
     if(i===3)e.freeze=6
-    if(i===2)e.root.position.z=Math.max(-26,e.root.position.z-6)
+    if(i===1)e.root.position.z=Math.max(-26,e.root.position.z-7)
     if(e.hp<=0){
       removeSpirit(e);enemies.splice(enemies.indexOf(e),1)
       tone(880,1480,.21,'sine',.035)
@@ -194,7 +198,7 @@ const dust=new T.Points(geometry,new T.PointsMaterial({size:.042,color:0xffcf79,
 scene.add(dust)
 const buttons=moves.map(([name,c,sign,desc,cd,icon],i)=>{
   const b=document.createElement('button')
-  b.className='move';b.title=desc;b.style.setProperty('--c',c)
+  b.className='move';b.title=i<3?desc:'Learn seal · '+desc;b.style.setProperty('--c',c)
   b.innerHTML='<kbd>'+(i+1)+'</kbd><svg viewBox="0 0 72 72" fill="currentColor">'+icon+'</svg>'+name+'<small></small><em></em>'
   b.onclick=()=>fire(i,true);$('moves').append(b);return b
 })
@@ -234,7 +238,14 @@ function update(dt){
   for(const ruin of ruins)ruin.update(dt)
   effects=effects.filter(f=>{
     f.age+=dt
-    if(f.age>=.7&&!f.hit){f.hit=true;impact(f)}
+    if(f.age>=(f.i===2?1.04:.7)&&!f.hit){f.hit=true;impact(f)}
+    if(f.i===0&&f.age>.38&&f.age<1.68){
+      for(const e of f.victims)if(enemies.includes(e)){
+        e.root.position.x+=(f.target.x-e.root.position.x)*dt*4
+        e.root.position.z+=(f.target.z-e.root.position.z)*dt*4
+        e.x=e.root.position.x
+      }
+    }
     return f.draw(f.age)
   })
   if(realm){
@@ -247,7 +258,7 @@ function update(dt){
     if(!realm.draw(realm.age))realm=null
     cinema(!!realm&&realm.age>=cutAt)
   }
-  if(casting?.age>1.03)casting=null
+  if(casting?.age>(casting?.i===2?1.32:1.03))casting=null
   for(let e of [...enemies]){
     const p=e.root.position
     animate(e,time,dt)

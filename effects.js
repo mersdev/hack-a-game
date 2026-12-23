@@ -14,111 +14,86 @@ export function dispose(root){
   })
   for(const item of [...materials,...geometries])item.dispose()
 }
-export function effect(scene,i,color,target,victims,powered){
+export function effect(scene,i,color,target){
   const root=group(scene),cast=group(root),impact=group(root)
-  const tint=basic(color),hot=basic(0xfffaff)
+  const origin=new V(0,2.07,-1.54),hot=basic(0xfffaff),tint=basic(color)
   const fade=new T.MeshBasicMaterial({color,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide})
-  const size=powered?1.35:1
-  const origin=new V([.29,0,.19][i],[1.95,2.14,2.02][i],-1.55)
-  const hit=target.clone()
-  impact.position.copy(hit)
-  const light=glow(impact,0,0,.23,12,color)
-  if(i===0)mesh(cast,new T.SphereGeometry(.86,32,24),hot)
-  glow(cast,0,0,-.18,i===1?8:5.8,color)
-  if(i===0)glow(cast,0,0,.87,3.3,color,.83)
-  const debris=new T.OctahedronGeometry()
-  const sparks=Array.from({length:85},(_,j)=>{
-    const v=new V().randomDirection().multiplyScalar(2+rand()*6)
-    const o=mesh(impact,debris,j%3?tint:hot)
+  const dark=basic(0x090637)
+  function sphere(parent,c){
+    const body=group(parent)
+    mesh(body,new T.SphereGeometry(.76,24,16),c===0x135cff?dark:basic(c))
+    glow(body,0,0,0,7,c)
+    glow(body,0,0,.78,1.39,c)
+    const spin=plasma(body,1)
+    spin.position.z=.64
+    spin.scale.setScalar(1.17)
+    spin.material.uniforms.tint.value.set(c)
+    return {body,spin}
+  }
+  const core=sphere(cast,[0x135cff,0xff0c36,0xaa36ff][i])
+  const fusion=i===2?[sphere(root,0x135cff),sphere(root,0xff0c36)]:[]
+  const light=glow(impact,0,0,.3,13,color)
+  impact.position.copy(target)
+  const shard=new T.OctahedronGeometry()
+  const sparks=Array.from({length:108},(_,j)=>{
+    const v=new V().randomDirection().multiplyScalar(2+rand()*5)
+    const o=mesh(impact,shard,j%3?tint:hot)
     o.quaternion.setFromUnitVectors(up,v.clone().normalize())
     return {v,o}
   })
-  const wave=mesh(impact,new T.TorusGeometry(1,.015,6,90),fade)
-  wave.rotation.x=i===2?.16:pi/2
-  const shell=mesh(impact,new T.SphereGeometry(1,30,20),fade)
-  const update=[]
-  if(i===0){
-    // Tapered lightning paths anchored to the moving palm or compressed sphere.
-    const strand=new T.CylinderGeometry(.024,.044,1,4)
-    const count=22
-    const arcs=new T.InstancedMesh(strand,hot,count*9)
-    arcs.frustumCulled=false;root.add(arcs)
-    const obj=new T.Object3D()
-    const vectors=Array.from({length:count},()=>new V().randomDirection())
-    update.push((t,u,f)=>{
-      let index=0
-      for(let j=0;j<count;j++){
-        const from=cast.position.clone()
-        let to=vectors[j].clone().multiplyScalar(cast.scale.x*(3+rand()*3))
-        to.z=Math.min(.2,to.z);to.add(from)
-        if(t>.5&&victims.length&&j%2===0)to=victims[j%victims.length]
-        let a=from
-        for(let k=1;k<=9;k++){
-          const b=from.clone().lerp(to,k/9).addScaledVector(new V().randomDirection(),.52*cast.scale.x)
-          obj.position.lerpVectors(a,b,.5)
-          let w=cast.scale.x*(1.14-.08*k)
-          obj.scale.set(w,a.distanceTo(b)*1.15,w)
-          obj.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize())
-          obj.updateMatrix();arcs.setMatrixAt(index++,obj.matrix);a=b
-        }
-      }
-      arcs.instanceMatrix.needsUpdate=true
-    })
+  const rings=Array.from({length:12},(_,j)=>{
+    const o=mesh(i===0?cast:impact,new T.TorusGeometry(1,.013,5,72,i===1?2*pi:4.6),i===0?(j%3?tint:hot):fade)
+    o.rotation.z=j*1.4
+    return o
+  })
+  const arcs=[]
+  if(i===2){
+    for(let j=0;j<13;j++){
+      const points=Array.from({length:10},(_,k)=>new V(.84+k*.4,rand()-.5,rand()-.5))
+      const arc=mesh(cast,new T.TubeGeometry(new T.CatmullRomCurve3(points),28,.024,4),j%2?hot:tint)
+      arcs.push(arc)
+    }
   }
   if(i===1){
-    for(let j=0;j<8;j++){
-      const flame=plasma(root,0)
-      update.push((t,u,f,flight)=>{
-        const s=j/8
-        flame.position.lerpVectors(origin,cast.position,1-s*.8)
-        const width=(.09+Math.pow(flight,2)*3.8)*clamp(t*3)*f*(1-s)*size
-        flame.scale.set(width,width*(1+.37*u),1)
-        flame.position.y+=u*1.9+.06*Math.sin(18*t+j)
-        flame.material.uniforms.t.value=t+j*.36
-      })
-    }
-    for(let j=0;j<5;j++){
-      const cloud=plasma(impact,2)
-      cloud.position.set(3.2*Math.sin(j*2.1),0,-2)
-      update.push((t,u)=>{
-        cloud.position.y=3*u;cloud.scale.setScalar(Math.sin(pi*u)*3.4)
-        cloud.material.uniforms.t.value=t+j
-      })
-    }
+    const burst=mesh(cast,shard,hot)
+    burst.scale.set(4,.083,.13)
   }
-  if(i===2){
-    const spin=plasma(cast,1);spin.scale.setScalar(1.25)
-    update.push(t=>spin.material.uniforms.t.value=t)
-    for(let j=0;j<6;j++){
-      const twist=mesh(root,new T.TorusGeometry(1,.018,6,64,4.6),j%2?tint:hot)
-      update.push((t,u,f,flight)=>{
-        twist.position.lerpVectors(origin,cast.position,.23+j*.15)
-        twist.scale.setScalar((.15+j*.16)*flight*f)
-        twist.rotation.set(.18*j,.18,12*t+j)
-      })
-    }
-    for(let j=0;j<19;j++){
-      const o=mesh(cast,new T.TorusGeometry(.91+j*.015,.012+(j%3)*.008,4,56,pi*(.52+rand())),j%4?tint:hot)
-      update.push(t=>o.rotation.set(j*1.74+t*3,j*.129+t*6,17*t+j))
-    }
-  }
-  const duration=[1.22,1.56,1.35][i]
+  const duration=[1.78,1.47,1.92][i],hit=i===2?1.04:.7
   return t=>{
     if(t>=duration){dispose(root);return false}
-    const flight=clamp((t-.44)/.26),u=clamp((t-.7)/(duration-.7)),f=1-u
-    const wind=clamp(t*4)
-    cast.position.lerpVectors(origin,hit,flight**2)
-    if(i===2)cast.position.addScaledVector(hit.clone().sub(origin).normalize(),u*16)
-    const radius=([.12,.05,.165][i]+flight**2*[.84,2.44,1.28][i])*wind*f*size
+    const flight=clamp((t-hit+.31)/.31),u=clamp((t-hit)/(duration-hit)),f=1-u
+    const wind=clamp((t-(i===2?.46:0))*6)
+    cast.position.lerpVectors(origin,target,flight**2)
+    if(i===2)cast.position.addScaledVector(target.clone().sub(origin).normalize(),u*19)
+    core.spin.material.uniforms.t.value=t
+    const radius=([.18,.11,.23][i]+flight**2*[1.56,.79,2.95][i])*wind*f
     cast.scale.setScalar(radius)
-    for(const fn of update)fn(t,u,f,flight)
-    impact.visible=t>=.7
-    light.material.opacity=f;fade.opacity=.42*f*f
-    wave.scale.setScalar(6*Math.sqrt(u))
-    shell.scale.setScalar((i===1?5:2.7)*Math.sqrt(u))
+    for(const [j,orb] of fusion.entries()){
+      const split=1-clamp((t-.25)/.29)
+      orb.body.position.copy(origin);orb.body.position.x=(j?1:-1)*split*.46
+      orb.body.scale.setScalar(.13*clamp(t*7)*clamp(split*4))
+      orb.spin.material.uniforms.t.value=t
+    }
+    arcs.forEach((o,j)=>o.rotation.set(Math.sin(j+t*11)*.45,Math.cos(t*8+j)*.51,j*2.4+t*3))
+    impact.visible=t>=hit
+    light.material.opacity=f;fade.opacity=.77*f
+    rings.forEach((o,j)=>{
+      if(i===0){
+        o.scale.setScalar(1.02+j*.077)
+        o.rotation.set(t*3+j*.48,1.08,7*t+j)
+      }else if(i===1){
+        const step=clamp(u*1.36-j*.034)
+        o.scale.setScalar(12*Math.sqrt(step))
+        o.rotation.x=j%2?1.52:.17
+      }else{
+        o.position.lerpVectors(origin,cast.position,.22+.07*j).sub(target)
+        o.scale.setScalar((.28+j*.27)*f)
+        o.rotation.z=t*4+j
+      }
+    })
     for(const {o,v} of sparks){
-      o.position.copy(v).multiplyScalar(Math.sqrt(u))
-      o.scale.set(.05*f,.47*f,.05*f)
+      o.position.copy(v).multiplyScalar(i===0?f:Math.sqrt(u))
+      o.scale.set(.05*f,(i===1?1.12:.46)*f,.05*f)
     }
     return true
   }

@@ -312,8 +312,8 @@ export async function city(renderer,camera){
     }
     return hit
   }
-  render.destroy=(target,direct,i,boost)=>{
-    const radius=[3.6,8.2,5.4,0,23,16][i]*(boost?1.4:1)
+  render.destroy=(target,direct,i)=>{
+    const radius=[7,11,6.5,0,23,16][i]
     const fallen=[]
     const dir=target.clone().sub(camera.position).normalize()
     const line=new T.Ray(camera.position,dir)
