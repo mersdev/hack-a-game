@@ -98,7 +98,7 @@ export function city(renderer,camera){
   world.fog=new T.FogExp2(0x9563ac,.0076)
   world.add(new T.HemisphereLight(0xfffaff,0x7a84ed,2.4))
   let light=new T.DirectionalLight(0xffbd93,2);light.position.set(-20,30,18);world.add(light)
-  const blocks=[],damage=new Set()
+  const blocks=[]
   function register(nodes){
     const root=group(world)
     root.add(...nodes);blocks.push(root);return root
@@ -266,16 +266,15 @@ export function city(renderer,camera){
   road.rotation.x=-pi/2
   blocks.push(hall,gate,rail,exchange)
   const ray=new T.Raycaster()
-  const bounds=new Map()
+  const bounds=[]
   function render(district){
-    blocks.forEach(b=>b.visible=!damage.has(b))
-    bounds.clear()
-    rail.visible=district===0&&!damage.has(rail);park.visible=district===1;exchange.visible=district===2&&!damage.has(exchange)
+    bounds.length=0
+    rail.visible=district===0;park.visible=district===1;exchange.visible=district===2
     skybox.material.color.set([0xffffff,0x94dfff,0xffad9a][district])
     billboard.material=signs[district]
     billboard.position.x=district===2?-7.06:-8.65
     billboard.rotation.y=district===2?1.31:.97
-    gate.visible=district===0&&!damage.has(gate)
+    gate.visible=district===0
     hall.position.x=[-15,13,0][district]
     const size=renderer.getDrawingBufferSize(new T.Vector2())
     background.setSize(size.x,size.y);mirror.setSize(Math.floor(size.x*.7),Math.floor(size.y*.7))
@@ -284,33 +283,17 @@ export function city(renderer,camera){
     road.visible=false;renderer.setRenderTarget(mirror);renderer.render(world,backCam)
     road.visible=true;renderer.setRenderTarget(background);renderer.render(world,camera)
     renderer.setRenderTarget(null)
-    for(const b of blocks)if(b.visible)bounds.set(b,new T.Box3().setFromObject(b))
+    for(const b of blocks)if(b.visible)bounds.push(new T.Box3().setFromObject(b))
     return background.texture
   }
-  render.reset=()=>{damage.clear()}
   render.aim=pos=>{
     ray.setFromCamera(pos,camera)
     let hit
-    for(const [b,bbox] of bounds){
+    for(const bbox of bounds){
       const p=ray.ray.intersectBox(bbox,new T.Vector3())
-      if(p&&(!hit||p.distanceTo(camera.position)<hit.p.distanceTo(camera.position)))hit={b,p}
+      if(p&&(!hit||p.distanceTo(camera.position)<hit.distanceTo(camera.position)))hit=p
     }
     return hit
-  }
-  render.destroy=(target,direct,i)=>{
-    const radius=[7,11,6.5,0,23,16][i]
-    const fallen=[]
-    const dir=target.clone().sub(camera.position).normalize()
-    const line=new T.Ray(camera.position,dir)
-    for(const [b,bbox] of bounds){
-      const p=bbox.clampPoint(target,new T.Vector3())
-      const near=i>=4?bbox.distanceToPoint(camera.position)<radius:p.distanceTo(target)<radius
-      const pierce=i===2&&line.intersectsBox(bbox.clone().expandByScalar(2.7))
-      if(b===direct||near||pierce){
-        damage.add(b);fallen.push(bbox)
-      }
-    }
-    return fallen
   }
   return render
 }

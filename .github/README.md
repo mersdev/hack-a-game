@@ -8,9 +8,9 @@ Your first shift in Shinjuku starts with the Night Parade of a Hundred Demons. S
 
 ## First wave
 
-Select **ゲーム開始** to begin. Press **1–3** or tap an attack to cast. Click a target to aim your last attack. Press **G** for the move guide or **Esc** to pause.
+Select **ゲーム開始** to begin. Allow camera access for gestures or continue without it. Press **1–3** or tap an attack to cast. Click a target to aim your last attack. Press **G** for the move guide or **Esc** to pause.
 
-On mobile, tap any of the six moves to cast without a camera. To cast a Domain Expansion on desktop, enable **Gestures** and press **4–6** to learn the two-handed seals.
+Without a camera, play with **Blue**, **Red** and **Hollow Purple**. Enable **Gestures** to unlock three Domain Expansions. Tap them on mobile or press **4–6** on desktop to learn their seals.
 
 ## Run locally
 

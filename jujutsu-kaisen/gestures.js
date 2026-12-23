@@ -2,39 +2,57 @@ import {sealTracker} from './moves.js'
 const panel=document.querySelector('aside'),video=panel.querySelector('video'),ctx=panel.querySelector('canvas').getContext('2d')
 const button=document.querySelector('#camera'),status=document.querySelector('#status')
 const signs=sealTracker()
-let tracker,stream,loading=false,previous=0,frameTime=-1
-function stop(){
-  stream?.getTracks().forEach(t=>t.stop())
-  video.srcObject=null;stream=null;panel.hidden=true;button.classList.remove('on')
-  signs.reset();frameTime=-1
-}
-window.addEventListener('pagehide',stop)
+let tracker,stream,pending,previous=0,frameTime=-1
 export function gestures(fire,message,hint,paused){
-  button.onclick=async()=>{
-    if(loading)return
-    if(stream){stop();hint(false);return}
-    loading=true;button.disabled=true
-    message('Preparing hand tracking…')
+  function disable(){
+    pending=null;button.disabled=false
+    stream?.getTracks().forEach(t=>t.stop())
+    video.srcObject=null;stream=null;panel.hidden=true
+    button.setAttribute('aria-pressed','false')
+    signs.reset();frameTime=-1;hint(false)
+  }
+  window.addEventListener('pagehide',disable)
+  async function enable(){
+    if(pending||stream)return
+    const request=Symbol()
+    pending=request;button.disabled=true
     try{
+      const camera=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false})
+      if(pending!==request){
+        camera.getTracks().forEach(t=>t.stop())
+        return
+      }
+      stream=camera
+      stream.getVideoTracks()[0].onended=disable
+      message('Preparing hand tracking…')
       if(!tracker){
         const base='./node_modules/@mediapipe/tasks-vision/'
         const {FilesetResolver,HandLandmarker}=await import(base+'vision_bundle.mjs')
         const wasm=await FilesetResolver.forVisionTasks(base+'wasm')
-        tracker=await HandLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetPath:'assets/hand.task'},runningMode:'VIDEO',numHands:2})
+        if(pending!==request)return
+        const model=await HandLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetPath:'assets/hand.task'},runningMode:'VIDEO',numHands:2})
+        if(pending!==request){model.close();return}
+        tracker=model
       }
-      message('Allow camera access to cast with your hands')
-      stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false})
       video.srcObject=stream;await video.play()
-      panel.hidden=false;button.classList.add('on');hint(true);message('')
-      stream.getVideoTracks()[0].onended=()=>{stop();hint(false)}
-    }catch(e){
-      stop();message(tracker?'Camera unavailable · Keys 1–3 still work':'Hand model unavailable · Keys 1–3 still work')
-      console.warn(e)
-    }finally{button.disabled=false;loading=false}
+      if(pending!==request)return
+      panel.hidden=false;button.setAttribute('aria-pressed','true');hint(true);message('')
+    }catch{
+      if(pending!==request)return
+      disable()
+      return 'Gestures off · Tap a move or press 1–3'
+    }finally{
+      if(pending===request){button.disabled=false;pending=null}
+    }
   }
-  return now=>{
+  button.onclick=async()=>{
+    if(stream){disable();return}
+    const error=await enable()
+    if(error)message(error)
+  }
+  function track(now){
     if(paused()){signs.reset();return}
-    if(!stream||video.readyState<2||now-previous<60||frameTime===video.currentTime)return
+    if(pending||!stream||video.readyState<2||now-previous<60||frameTime===video.currentTime)return
     frameTime=video.currentTime
     previous=now
     const hands=tracker.detectForVideo(video,now).landmarks
@@ -64,4 +82,5 @@ export function gestures(fire,message,hint,paused){
       else status.textContent='Recovering · Keep holding'
     }
   }
+  return {track,enable,disable}
 }
