@@ -1,0 +1,41 @@
+name: Publish game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Test and package game
+        working-directory: jujutsu-kaisen
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          dest=../_site/jujutsu-kaisen
+          mkdir -p "$dest"
+          cp -R assets index.html style.css *.js "$dest/"
+          rm "$dest"/{server,test}.js
+          cp -R --parents node_modules/@mediapipe/tasks-vision \
+            node_modules/three/{LICENSE,build} \
+            node_modules/three/examples/jsm/{loaders/GLTFLoader,utils/BufferGeometryUtils}.js "$dest/"
+          echo '<!doctype html><meta http-equiv="refresh" content="0; url=./jujutsu-kaisen/"><a href="./jujutsu-kaisen/">Play Dusk Seal</a>' > ../_site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

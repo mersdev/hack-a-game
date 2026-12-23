@@ -4,6 +4,10 @@ An original first-person wave defense game set in a stylized Kuala Lumpur. The t
 
 ## Play
 
+[Play on GitHub Pages](https://mersdev.github.io/hack-a-game/jujutsu-kaisen/).
+
+For local play, run `cd jujutsu-kaisen` from the repository root.
+
 Run `npm ci` on a fresh checkout, then `npm start` and open http://127.0.0.1:4173 in Chrome with WebGL 2 enabled. Use `PORT` to choose another local port. Dependencies and the hand model are served locally. The three attacks work without a camera. Domain Expansions require a camera.
 
 Protect the city through six waves. Each breach costs 20 vitality. The first cast starts combat. Choose the district under Vitality at any time. Waves cycle through the districts.
