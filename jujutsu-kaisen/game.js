@@ -106,7 +106,7 @@ function learnSeal(i){
   show(name,'<p>'+desc+'</p><img class="seal-preview" alt="'+sign+' with index fingertips meeting" src="assets/seal-'+image+'.jpg"><h3 style="color:'+color+'">'+sign+'</h3><p>Raise <b>'+domainSigns[i-3]+'</b> on each hand. Fold the remaining fingers. Start with your hands apart.</p><p>Touch your index fingertips together and hold for <b>0.8 seconds</b>. Keep wrists apart and both hands visible.</p>',[['Try it']])
 }
 $('guide').onclick=guide
-function pause(){show('Paused','Wave '+wave+' / 6 · '+districts[district],[['Resume'],['Move guide',guide],['Restart',reset]])}
+function pause(){show('Paused','Wave '+wave+' / 6 · '+districts[district],[['Resume'],['Move guide',guide],['Restart Game',restart]])}
 $('pause').onclick=pause
 function vitality(){
   $('hp').textContent=hp;$('fill').style.width=hp+'%'
@@ -148,15 +148,7 @@ function spawn(){
   message(name+' · '+districts[district])
   delay=0;vitality();hint()
 }
-function reset(){
-  realm?.draw(5);realm=null;cinema(false)
-  entrance=0;document.body.classList.remove('arrival')
-  enemies.forEach(removeSpirit);enemies=[]
-  fading.forEach(removeSpirit);fading=[]
-  changeDistrict(0)
-  effects.forEach(f=>f.draw(10));effects=[];casting=null
-  wave=1;hp=100;lastAttack=0;started=true;cool.fill(0);flash=0;spawn()
-}
+function restart(){location.reload()}
 function center(e){return e.root.position.clone().add(new V(0,e.face.position.y*e.size,0))}
 function fire(i,auto=false,verified=false){
   if(!started||entrance||(i>=3&&!usingCamera))return false
@@ -268,7 +260,6 @@ const controls=gestures(fire,message,hint,()=>modal.open||!!realm)
 function end(win){
   started=false
   controls.disable()
-  const restart=()=>location.reload()
   if(win)award(hp,restart)
   else show('Overrun','You reached wave '+wave+' in '+districts[district]+'.',[['Restart Game',restart]])
 }
