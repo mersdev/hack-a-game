@@ -16,7 +16,11 @@ function resize(){
   renderer.setPixelRatio(Math.min(touch.matches?1.25:1.6,devicePixelRatio))
   renderer.setSize(innerWidth,innerHeight,false)
   const oldScale=Math.min(1,camera.aspect*.91)
-  for(const e of enemies)e.x*=Math.min(1,innerWidth/innerHeight*.91)/oldScale
+  const scale=Math.min(1,innerWidth/innerHeight*.91)/oldScale
+  for(const e of enemies){
+    e.x*=scale
+    e.root.position.x*=scale
+  }
   camera.fov=innerWidth<innerHeight?78:62
   shot.aspect=camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
   renderer.autoClear=true;scene.background=skyline(district);renderer.autoClear=false
@@ -28,7 +32,7 @@ import {hands} from './hands.js'
 const drawHands=hands()
 import {moves,domainSigns} from './moves.js'
 import {gestures} from './gestures.js'
-import {spirit,removeSpirit,animate} from './spirits.js'
+import {spirit,removeSpirit,animate,dissolve} from './spirits.js'
 import {collapse,dispose,effect} from './effects.js'
 scene.add(new T.HemisphereLight(0xf0cdff,0x8c6cff,1.55))
 for(const s of [-1,1]){
@@ -37,6 +41,7 @@ for(const s of [-1,1]){
 }
 const V=T.Vector3
 let audio,muted=false,time=0,wave=1,hp=100,started=false,casting=null,lastAttack=0
+let fading=[],entrance=0
 let effects=[],cool=moves.map(()=>0),delay=0,flash=0,usingCamera=false
 let aim=new T.Vector2(),notice
 const modal=document.querySelector('dialog')
@@ -60,7 +65,6 @@ function tone(freq,end,seconds,type='sine',vol=.09){
 function unlock(){
   if(!muted&&window.AudioContext){audio??=new AudioContext();if(audio.state==='suspended')audio.resume()}
 }
-document.addEventListener('pointerdown',unlock)
 function toggleSound(){
   muted=!muted
   $('waves').setAttribute('d',muted?'M16 9L22 15M22 9L16 15':'M16 8Q20 12 16 16M19 5Q26 12 19 19')
@@ -92,6 +96,7 @@ function show(title,body,actions){
 $('location').onclick=()=>show('Choose district','<p>Change the skyline without losing your progress.</p>',districts.map((d,i)=>[d,()=>changeDistrict(i)]))
 function guide(){
   show('How to play','<p>Stop six waves. Press 1–3 or tap an attack to auto-aim. Click a spirit or building to aim it yourself.</p>'+
+  '<p>Watch for rushing mouths, weaving spiders and armored masks. The king summons more spirits at half health. Defeat him and his escorts.</p>'+
   moves.map(([name,c,sign,desc],i)=>(i===3?'<h3>领域展开 · Touch or camera</h3><p>Tap a domain on a touchscreen. For gestures, start apart. Show the same sign on both hands, touch index tips and hold for 0.8 seconds.</p>':'')+
   '<div class="row"><b style="color:'+c+'">'+(i+1)+' '+name+'</b><span>'+(i<3?sign:domainSigns[i-3])+'</span><span>'+desc+'</span></div>').join('')+
   '<p>For Hollow Purple, touch thumb to index with the other three fingers straight. Lower hands to reset.</p>',[['Got it']])
@@ -108,30 +113,59 @@ $('pause').onclick=pause
 function vitality(){
   $('hp').textContent=hp;$('fill').style.width=hp+'%'
   $('count').textContent=enemies.length+(enemies.length===1?' spirit':' spirits')
+  const king=enemies.find(e=>e.kind==='king')
+  $('boss').hidden=!king
+  if(king){
+    $('phase').textContent=king.enraged?'II':'I'
+    $('bossLife').style.width=100*king.hp/king.maxHp+'%'
+  }
+}
+const waves=[
+  ['一つ目','watcher'],
+  ['口裂け','maw','watcher'],
+  ['蜘蛛鬼','spider','watcher','maw'],
+  ['般若','mask','spider','maw'],
+  ['百鬼夜行','watcher','maw','mask','spider'],
+  ['百鬼の王','mask','watcher','king','spider','maw']
+]
+function summon(kind,x,z,size,health,phase){
+  x*=Math.min(1,camera.aspect*.91)
+  enemies.push(spirit(scene,kind,x,z,size,health,phase))
 }
 function spawn(){
   $('number').textContent=String(wave).padStart(2,'0')
-  for(let j=0;j<wave+4;j++){
-    let [x,z,r]=[[-4.05,-7.5,.92],[4.45,-8.5,1],[0,-12,1.32],[-4.5,-16,.95],[4.7,-17,.98]][j]||[(j%2?1:-1)*(j-4),-13-2*j,1.1]
-    if(j===2&&wave%3===0)r=1.86
-    x*=Math.min(1,camera.aspect*.91)
-    enemies.push(spirit(scene,x,z,r,(j===2?4:2)+Math.floor(wave/2)+(r>1.6?4:0),j*4.27))
+  const [name,...kinds]=waves[wave-1]
+  const lanes=[[-3.6,-8,.94],[3.85,-9,1],[0,-12,1.25],[-5,-17,.95],[5,-18,.98]]
+  for(let j=0;j<(wave===6?5:wave+4);j++){
+    const kind=kinds[j%kinds.length]
+    const [x,z,r]=lanes[j]||[(j%2?1:-1)*(j-4),-13-2*j,1.1]
+    if(kind==='king')summon(kind,0,-19,2.32,32,0)
+    else summon(kind,x,z,r,(j===2?4:2)+Math.floor(wave/2)+(kind==='mask'?3:0),j*4.27)
   }
+  if(wave===6){
+    entrance=2
+    document.body.classList.add('arrival')
+    tone(110,24,2,'sawtooth',.17)
+  }
+  message(name+' · '+districts[district])
   delay=0;vitality();hint()
 }
 function reset(){
   realm?.draw(5);realm=null;cinema(false)
-  clearCity();resize()
+  entrance=0;document.body.classList.remove('arrival')
   enemies.forEach(removeSpirit);enemies=[]
+  fading.forEach(removeSpirit);fading=[]
+  changeDistrict(0)
   effects.forEach(f=>f.draw(10));effects=[];casting=null
-  wave=1;hp=100;lastAttack=0;started=false;cool.fill(0);flash=0;message('');spawn()
+  wave=1;hp=100;lastAttack=0;started=true;cool.fill(0);flash=0;spawn()
 }
 function center(e){return e.root.position.clone().add(new V(0,e.face.position.y*e.size,0))}
 function fire(i,auto=false,verified=false){
+  if(!started||entrance)return false
   if(i>=3&&!verified){if(!realm&&!modal.open)learnSeal(i);return false}
   if(modal.open||!enemies.length||hp<=0||casting?.age<(casting?.i===2?1.17:.78)||cool[i]>0)return false
   if(realm)return false
-  started=true;hint()
+  hint()
   const [name,color,,,cd]=moves[i]
   if(i>=3){
     realm={i,age:0,color,draw:expand(scene,i-3,color,shot,enemies),target:new V(0,1,-12),victims:[...enemies]}
@@ -185,9 +219,18 @@ function impact(f){
     if(!enemies.includes(e))continue
     e.hp-=damage;e.hit=.17
     if(i===3)e.freeze=6
-    if(i===1)e.root.position.z=Math.max(-26,e.root.position.z-7)
+    if(i===1)e.root.position.z=Math.max(-26,e.root.position.z-(e.kind==='king'?2:7))
+    if(e.kind==='king'&&!e.enraged&&e.hp<=e.maxHp/2){
+      e.enraged=true
+      for(const side of [-1,1]){
+        summon('maw',side*3.7,-11,1,4,side+1)
+        summon('spider',side*5,-16,1,4,side+4)
+      }
+      tone(190,39,1.7,'sawtooth',.12)
+      if(!realm)message('百鬼の王 · 第二形態')
+    }
     if(e.hp<=0){
-      removeSpirit(e);enemies.splice(enemies.indexOf(e),1)
+      e.death=0;fading.push(e);enemies.splice(enemies.indexOf(e),1)
       tone(880,1480,.21,'sine',.035)
     }
   }
@@ -214,7 +257,7 @@ function aimAt(e){
 $('world').onpointermove=aimAt
 $('world').onpointerdown=e=>{if(!e.button){aimAt(e);fire(lastAttack)}}
 window.addEventListener('keydown',e=>{
-  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+  if(!started||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
   unlock()
   if(modal.open){if(e.key==='g'&&modal.querySelector('.row'))modal.close();return}
   if(e.key==='Escape')pause()
@@ -232,6 +275,7 @@ function cinema(on){
 }
 const track=gestures(fire,message,hint,()=>modal.open||!!realm)
 function end(win){
+  started=false
   show(win?'City protected':'Overrun',win?'All six waves cleared. Shinjuku is safe.':'You reached wave '+wave+' in '+districts[district]+'.',[['Play again',reset]])
 }
 modal.oncancel=e=>{if(hp<=0||(!enemies.length&&wave===6))e.preventDefault()}
@@ -240,12 +284,17 @@ function update(dt){
   for(let i=1;i<positions.length;i+=3)positions[i]=(positions[i]+dt*.4)%6
   geometry.attributes.position.needsUpdate=true;dust.position.x=.41*Math.sin(time*.6)
   time+=dt;flash=Math.max(0,flash-dt)
+  fading=fading.filter(e=>dissolve(e,dt))
+  if(entrance){
+    entrance=Math.max(0,entrance-dt)
+    if(!entrance)document.body.classList.remove('arrival')
+  }
   for(const ruin of ruins)ruin.update(dt)
   effects=effects.filter(f=>{
     f.age+=dt
     if(f.age>=(f.i===2?1.04:.7)&&!f.hit){f.hit=true;impact(f)}
     if(f.i===0&&f.age>.38&&f.age<1.68){
-      for(const e of f.victims)if(enemies.includes(e)){
+      for(const e of f.victims)if(enemies.includes(e)&&e.kind!=='king'){
         e.root.position.x+=(f.target.x-e.root.position.x)*dt*4
         e.root.position.z+=(f.target.z-e.root.position.z)*dt*4
         e.x=e.root.position.x
@@ -266,13 +315,28 @@ function update(dt){
   if(casting?.age>(casting?.i===2?1.32:1.03))casting=null
   for(let e of [...enemies]){
     const p=e.root.position
-    animate(e,time,dt)
-    if(started&&!realm&&!e.freeze)p.z+=dt*(.72+wave*.155)
-    const lane=e.x*Math.min(1,-p.z/8)
-    p.x+=(lane+Math.sin(time+e.phase)*.28-p.x)*dt*2
-    if(p.z>=-2.35){
+    animate(e,dt)
+    const king=e.kind==='king'
+    if(king){
+      const fit=Math.min(2.32,Math.max(1.55,-p.z*camera.aspect*.23))
+      e.size=fit*(1-(entrance/2)**3)
+      e.root.scale.setScalar(e.size)
+    }
+    if(entrance||realm||e.freeze)continue
+    const rush=e.kind==='maw'&&(e.age+e.phase)%3.6>3
+    const speed=king?(e.enraged?.61:.39):e.kind==='mask'?.72:rush?2.35:1
+    p.z+=dt*(.72+wave*.155)*speed
+    const sway=e.kind==='spider'?Math.sin(3*e.age+e.phase)*1.8*Math.min(1,camera.aspect):Math.sin(e.age+e.phase)*.28
+    p.x+=((e.x+sway)*Math.min(1,-p.z/8)-p.x)*dt*2
+    if(p.z>=(king?-8:-2.35)){
       hp=Math.max(0,hp-20);flash=.48
-      enemies.splice(enemies.indexOf(e),1);removeSpirit(e);vitality()
+      if(king){
+        p.z=-12
+        message('百鬼の王 · −20')
+      }else{
+        enemies.splice(enemies.indexOf(e),1);removeSpirit(e)
+      }
+      vitality()
       tone(122,28,.45,'sawtooth',.13)
       if(!hp){end(false);break}
     }
@@ -284,7 +348,6 @@ function update(dt){
       if(wave===6)end(true)
       else{
         wave++;changeDistrict((district+1)%3);cool.fill(0);spawn()
-        message(districts[district]+' · Wave '+wave)
       }
     }
   }
@@ -297,8 +360,7 @@ function update(dt){
     b.classList.toggle('locked',!!realm&&i>=3)
   })
 }
-spawn()
-let previous=performance.now()
+let previous
 function frame(now){
   const dt=Math.min(.08,(now-previous)/1000);previous=now
   track(now)
@@ -309,4 +371,17 @@ function frame(now){
   if(!wide)drawHands(renderer,time,camera.aspect,casting)
   requestAnimationFrame(frame)
 }
-requestAnimationFrame(frame)
+export function begin(){
+  $('start').disabled=true
+  unlock()
+  tone(275,55,.65,'triangle',.22)
+  $('opening').classList.add('leaving')
+  setTimeout(()=>{
+    $('opening').remove()
+    $('game').inert=false
+    started=true
+    spawn()
+    previous=performance.now()
+    requestAnimationFrame(frame)
+  },matchMedia('(prefers-reduced-motion: reduce)').matches?0:480)
+}

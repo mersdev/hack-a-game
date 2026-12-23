@@ -1,4 +1,4 @@
-# Dusk Seal
+# 転生して新宿でバイト
 
 An original first-person wave defense game set in a stylized version of Shinjuku, Tokyo. The three districts are artistic interpretations. The skyline and street layout are fictional.
 
@@ -10,7 +10,13 @@ For local play, run `cd jujutsu-kaisen` from the repository root.
 
 Run `npm ci` on a fresh checkout, then `npm start` and open http://127.0.0.1:4173 in Chrome with WebGL 2 enabled. Use `PORT` to choose another local port. Dependencies and the hand model are served locally. On a touchscreen, tap any of the six moves to cast without a camera.
 
-Protect the city through six waves. Each breach costs 20 vitality. The first cast starts combat. Choose the district under Vitality at any time. Waves cycle through the districts.
+Protect the city through six waves. Each breach costs 20 vitality. Select **ゲーム開始** to start combat. Choose the district under Vitality at any time. Waves cycle through the districts.
+
+### 百鬼夜行 · Night Parade
+
+The first four waves introduce the floating eye (一つ目), rushing mouth (口裂け), weaving spider (蜘蛛鬼) and armored mask (般若). All four return together in wave five.
+
+In wave six, the six-armed king (百鬼の王) strikes repeatedly when he gets close. Red pushes him back. Save a domain for the reinforcements he summons at half health. Defeat the king and every remaining spirit to win.
 
 ### Attacks
 
@@ -42,4 +48,4 @@ The two-handed seals are custom game controls. The camera estimates contact from
 
 Rebuild the five Forma models with `for f in towers trx shrine armor basalt; do forma eval --strict --scene --out assets/$f.glb $f.forma; done`. Three.js adds details, lighting, reflections, animated hands and spirits. Run `npm test` to check the sign classifier on synthetic landmarks.
 
-Assets include [MediaPipe Hand Landmarker](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task) and Cinzel and Barlow Condensed from Google Fonts. Font licenses are in assets.
+Assets include [MediaPipe Hand Landmarker](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task) and Cinzel, Barlow Condensed and a subset of Yuji Boku from Google Fonts. Font licenses are in assets.

@@ -33,7 +33,7 @@ jobs:
           cp -R --parents node_modules/@mediapipe/tasks-vision \
             node_modules/three/{LICENSE,build} \
             node_modules/three/examples/jsm/{loaders/GLTFLoader,utils/BufferGeometryUtils}.js "$dest/"
-          echo '<!doctype html><meta http-equiv="refresh" content="0; url=./jujutsu-kaisen/"><a href="./jujutsu-kaisen/">Play Dusk Seal</a>' > ../_site/index.html
+          echo '<!doctype html><meta http-equiv="refresh" content="0; url=./jujutsu-kaisen/"><a href="./jujutsu-kaisen/">Play now</a>' > ../_site/index.html
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

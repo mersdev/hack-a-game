@@ -128,3 +128,55 @@ dialog{max-height:85dvh;overflow-y:auto}
   .move,.move:nth-child(n+4){width:clamp(52px,18vh,78px);height:clamp(50px,17vh,72px);font-size:10px}
   .move svg{width:44%}
 }
+
+@font-face{font-family:Yuji;src:url(assets/yuji-boku.ttf);font-display:swap}
+#opening{position:fixed;inset:0;z-index:10;background:#0b0d1c;display:flex;align-items:center;isolation:isolate;overflow:hidden;transition:opacity .48s,filter .45s}
+#night,#opening:before,#opening:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#night{object-fit:cover;object-position:65% 18%;z-index:-3}
+#opening:before{content:"";z-index:-2;background:linear-gradient(90deg,#07091ac9,#0c0e2080 35%,transparent 65%)}
+#opening:after{content:"";z-index:-1;background:#a3c8fa;opacity:0;animation:lightning 10s infinite}
+#opening.leaving{opacity:0;filter:brightness(3) saturate(2)}
+#embers i{position:absolute;bottom:-5%;width:3px;height:9px;background:#ff6144;box-shadow:0 0 9px #f21230;animation:ember linear infinite}
+@keyframes ember{from{transform:rotate(30deg);opacity:0}25%{opacity:.85}to{transform:translate(16vw,-110vh) rotate(490deg);opacity:0}}
+@keyframes lightning{0%,67%,68%,69.5%,72%,100%{opacity:0}67.5%{opacity:.12}70%{opacity:.08}}
+#titlePanel{width:50%;margin-left:3%;text-align:center;font-family:Yuji,serif;color:#fff3db;text-shadow:0 3px 12px #020210}
+#titlePanel p{margin:0 0 1.1em;font:400 clamp(15px,min(1.65vw,3vh),32px) Yuji,serif;letter-spacing:.25em;color:#ffd18f}
+#titlePanel p span{margin-left:.7em;padding-left:.85em;border-left:1px solid #e6b58188}
+#titlePanel p:before,#titlePanel p:after{content:"";display:inline-block;width:3em;height:1px;background:linear-gradient(90deg,transparent,#fcc591);vertical-align:middle;margin:0 .7em}
+#titlePanel p:after{transform:rotate(180deg)}
+#title{font:400 min(7.7vw,15vh)/1.12 Yuji,serif;margin:0;letter-spacing:-.065em;transform:rotate(-4deg);-webkit-text-stroke:.012em}
+#title span{color:#ff3849;font-size:1.15em}
+#start{position:relative;margin:min(8vh,5vw) auto 0;height:clamp(49px,8vh,80px);width:clamp(205px,21vw,355px);border:1px solid #ff876c;border-radius:2px;background:linear-gradient(115deg,#6e071c,#c0182e 48%,#790b23);font:400 clamp(20px,2vw,33px) Yuji,serif;letter-spacing:.14em;box-shadow:inset 0 0 0 4px #490a19,inset 0 0 0 5px #ec7858,0 0 28px #ff132958;transition:box-shadow .2s,filter .2s}
+#start:before,#start:after{content:"";width:.34em;height:.34em;transform:rotate(45deg);background:#ffcb98;margin:0 .35em}
+#opening:not(.leaving) #start:disabled{filter:saturate(.35);cursor:wait;font:16px serif}
+#start:enabled:is(:hover,:focus-visible){filter:brightness(1.24);box-shadow:0 0 40px #e61036aa,inset 0 0 0 4px #670e26;outline:2px solid #ffe3bc;outline-offset:3px}
+#loading{accent-color:#ff3246;height:6px;width:180px}
+#loadError{font:14px sans-serif}
+#boss{position:fixed;z-index:1;left:50%;top:calc(3.3% + clamp(58px,5vw,86px));transform:translateX(-50%);width:min(38vw,530px);text-align:center;font:22px Yuji,serif;text-shadow:0 2px 5px black;pointer-events:none}
+#phase{font:16px Cinzel;margin-left:.6em;color:#ffdfab}
+#bossLife{height:100%;background:linear-gradient(90deg,#980838,#ff364c,#f7bc70);transition:width .2s}
+#boss .meter{height:11px}
+#boss:not([hidden])~#message{top:64%;pointer-events:none}
+.casting-domain #boss{visibility:hidden}
+@media(max-aspect-ratio:1/1){
+  #night{object-position:91% top;height:85%}
+  #opening{align-items:flex-end}
+  #opening:before{background:linear-gradient(transparent 23%,#090b1866 44%,#080916 85%)}
+  #titlePanel{width:100%;margin:0 0 max(10vh,env(safe-area-inset-bottom))}
+  #title{font-size:min(14vw,10vh)}
+  #start{margin-top:6vh;width:min(68vw,340px);height:clamp(54px,7.5vh,74px)}
+}
+@media(max-width:600px){
+  #boss{top:calc(max(8px,env(safe-area-inset-top)) + 96px);width:66vw;font-size:18px}
+}
+@media(max-height:510px) and (orientation:landscape){
+  #boss{top:57px;font-size:16px}
+  #boss:not([hidden])~#message{top:60%;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){#embers,#opening:after{display:none}#opening{transition:none}}
+
+.arrival #message{background:linear-gradient(90deg,transparent,#230314ee,transparent);color:#fff0db;font:clamp(22px,4vw,54px) Yuji,serif;text-shadow:0 0 14px #ff2035;padding:8px 6vw}
+@media(prefers-reduced-motion:no-preference){
+  .arrival #world{animation:approach 2s ease-out}
+  @keyframes approach{0%{transform:scale(1.25);filter:brightness(.15) saturate(2)}48%{filter:brightness(1.3) saturate(1.8)}100%{transform:scale(1);filter:none}}
+}

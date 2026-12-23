@@ -2,11 +2,24 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dusk Seal • 新宿 · Shinjuku</title>
+<title>転生して新宿でバイト · 百鬼夜行</title>
+<link rel="preload" href="assets/yuji-boku.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 <body>
+<section id="opening" lang="ja" aria-labelledby="title">
+  <img id="night" src="assets/parade.jpg" alt="" fetchpriority="high">
+  <div id="embers" aria-hidden="true"></div>
+  <div id="titlePanel">
+    <p>百鬼夜行<span>新宿編</span></p>
+    <h1 id="title">転生して<br><span>新宿</span>でバイト</h1>
+    <button id="start" disabled>読み込み中…</button>
+    <progress id="loading" max="4" value="0" aria-label="読み込み中"></progress>
+    <div id="loadError" role="alert"></div>
+  </div>
+</section>
+<main id="game" inert>
 <canvas id="world"></canvas>
 <header>
 <section id="stats">
@@ -23,11 +36,35 @@
 <button id="sound" title="Toggle sound (M)" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
 <button id="pause" title="Pause (Esc)" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19"/></svg></button>
 </nav></header>
+<section id="boss" hidden lang="ja"><span>百鬼の王</span><b id="phase"></b><div class="meter"><div id="bossLife"></div></div></section>
 <div id="reticle"><div></div></div>
 <div id="flash"></div><div id="message" role="status"></div>
 <aside hidden><video muted playsinline></video><canvas width="320" height="240"></canvas><div id="status"></div></aside>
 <div id="cinema"></div>
 <footer><div id="hint">Loading skyline…</div><div id="moves"></div></footer>
 <dialog><h1></h1><article></article><div id="actions"></div></dialog>
-<script type="module" src="game.js"></script>
+</main>
+<script type="module">
+const start=document.getElementById('start'),loading=document.getElementById('loading')
+for(let i=0;i<28;i++){
+  const ember=document.createElement('i')
+  ember.style.cssText='left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*9+'s;animation-duration:'+(5+Math.random()*5)+'s'
+  document.getElementById('embers').append(ember)
+}
+try{
+  const [game]=await Promise.all([
+    import('./game.js'),document.getElementById('night').decode(),
+    document.fonts.load('32px Yuji'),document.fonts.load('16px Barlow')
+  ].map(task=>task.then(result=>{loading.value++;return result})))
+  start.textContent='ゲーム開始'
+  start.onclick=game.begin
+}catch(error){
+  console.error(error)
+  document.getElementById('loadError').textContent='読み込みに失敗しました。接続と WebGL 2 をご確認ください。'
+  start.textContent='再読み込み'
+  start.onclick=()=>location.reload()
+}
+loading.hidden=true
+start.disabled=false
+</script>
 </body></html>
