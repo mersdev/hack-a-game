@@ -44,6 +44,20 @@
 <div id="cinema"></div>
 <footer><div id="hint">Loading skyline…</div><div id="moves"></div></footer>
 <dialog><h1></h1><article></article><div id="actions"></div></dialog>
+<dialog id="victory" aria-labelledby="saved">
+  <div class="award">
+    <div lang="ja" class="mission">任務完了</div>
+    <h1 id="saved" tabindex="-1" autofocus>You saved Shinjuku!</h1>
+    <canvas id="certificate" width="1440" height="864" role="img" aria-label="Grade 1 Jujutsu Sorcerer certificate for saving Shinjuku"></canvas>
+    <label for="holder">Sorcerer name
+      <input id="holder" maxlength="24" placeholder="新宿の守護者" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="prizes">
+      <button id="saveCard">Save certificate</button>
+      <button id="replay">Play again</button>
+    </div>
+  </div>
+</dialog>
 </main>
 <script type="module">
 const start=document.getElementById('start'),loading=document.getElementById('loading')

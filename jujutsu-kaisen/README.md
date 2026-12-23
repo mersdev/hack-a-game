@@ -18,6 +18,10 @@ The first four waves introduce the floating eye (一つ目), rushing mouth (口�
 
 In wave six, the six-armed king (百鬼の王) strikes repeatedly when he gets close. Red pushes him back. Use Blue to group the reinforcements he summons at half health, then fire Hollow Purple. Defeat the king and every remaining spirit to win.
 
+### Victory certificate
+
+Clear all six waves to earn the game's Grade 1 sorcerer certificate (呪術師認定証). Enter a display name or keep 新宿の守護者, then choose **Save certificate** to download the card as a PNG before playing again. Your name stays in the browser.
+
 ### Attacks
 
 Press 1–3 or tap an attack to target the nearest spirit. Click a spirit or building to aim your last attack manually. With Gestures enabled, hold one sign for half a second, then lower your hand to reset.

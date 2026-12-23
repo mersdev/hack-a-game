@@ -196,3 +196,38 @@ dialog{max-height:85dvh;overflow-y:auto}
   .arrival #world{animation:approach 2s ease-out}
   @keyframes approach{0%{transform:scale(1.25);filter:brightness(.15) saturate(2)}48%{filter:brightness(1.3) saturate(1.8)}100%{transform:scale(1);filter:none}}
 }
+
+#victory{
+  width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;
+  border:none;border-radius:0;box-shadow:none;color:#fff3db;
+  background:linear-gradient(#0a0b1bc9,#0a0715b8 54%,#080614f7),url(assets/parade.jpg) center/cover;
+  touch-action:pan-y
+}
+#victory[open]{display:flex}
+.award{margin:auto;width:min(94vw,760px,107dvh);padding:24px 0 max(24px,env(safe-area-inset-bottom))}
+.mission{font:clamp(17px,3vh,28px) Yuji,serif;letter-spacing:.28em;color:#ffcb82}
+.mission:before,.mission:after{content:"";display:inline-block;width:3em;height:1px;vertical-align:middle;margin:0 .8em;background:linear-gradient(90deg,transparent,#ecb45f)}
+.mission:after{transform:rotate(180deg)}
+#saved{font-size:clamp(24px,min(6.7vw,6dvh),54px);text-shadow:0 2px 14px #0d0412;margin:5px 0 2.4vh}
+#certificate{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 15px 42px #0009,0 0 32px #ff8d461f}
+.award label{justify-content:center;gap:14px;letter-spacing:.05em;margin:clamp(14px,3vh,26px) auto 16px;font:18px Barlow,sans-serif;color:#ffe0af}
+#holder{font:18px Barlow,sans-serif;color:#fff5df;border:1px solid #e2b0779c;border-radius:2px;padding:8px 10px;background:#090718cc;width:min(49vw,245px);user-select:text}
+#holder::placeholder{color:#fff2ddaa}
+#holder:focus{outline:2px solid #ffce8a}
+.prizes{display:flex;gap:16px;justify-content:center}
+.prizes button{padding:0 clamp(16px,4vw,36px);min-height:48px;font-size:20px}
+#saveCard{--rim:3px;--halo:22px}
+#saveCard:before{content:"";width:8px;height:8px;transform:rotate(45deg);background:#ffcb98}
+@media(max-height:500px) and (orientation:landscape){
+  .award{display:grid;grid-template-columns:52% 1fr;gap:12px;width:95vw;align-items:center}
+  #certificate{grid-column:1;grid-row:1/5}
+  #saved,.award label{margin:0}
+  .award label{flex-direction:column;gap:4px}
+  #holder{width:84%}
+  .prizes{gap:8px}
+  .prizes button{padding:0 10px;font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #victory[open] #certificate{animation:present .55s ease-out}
+  @keyframes present{from{opacity:0;transform:translateY(24px) rotate(-3deg)}}
+}

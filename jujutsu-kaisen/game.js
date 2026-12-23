@@ -33,6 +33,7 @@ import {hands} from './hands.js'
 const drawHands=hands()
 import {moves,domainSigns} from './moves.js'
 import {gestures} from './gestures.js'
+import {award} from './certificate.js'
 import {spirit,removeSpirit,animate,dissolve} from './spirits.js'
 import {effect} from './effects.js'
 scene.add(new T.HemisphereLight(0xf0cdff,0x8c6cff,1.55))
@@ -266,7 +267,18 @@ function cinema(on){
 const controls=gestures(fire,message,hint,()=>modal.open||!!realm)
 function end(win){
   started=false
-  show(win?'City protected':'Overrun',win?'All six waves cleared. Shinjuku is safe.':'You reached wave '+wave+' in '+districts[district]+'.',[['Play again',reset]])
+  if(!win){
+    show('Overrun','You reached wave '+wave+' in '+districts[district]+'.',[['Play again',reset]])
+    return
+  }
+  const resumeCamera=usingCamera
+  controls.disable()
+  award(hp,()=>{
+    if(resumeCamera)controls.enable().then(error=>{if(error)message(error)})
+    reset()
+    previous=performance.now()
+    requestAnimationFrame(frame)
+  })
 }
 modal.oncancel=e=>{if(hp<=0||(!enemies.length&&wave===6))e.preventDefault()}
 window.addEventListener('blur',()=>{if(started&&!modal.open)pause()})
@@ -358,6 +370,7 @@ function frame(now){
   }
   controls.track(now)
   if(!modal.open)update(dt)
+  if($('victory').open)return
   const wide=realm&&realm.age>=cutAt
   renderer.shadowMap.enabled=!!wide
   renderer.clear();renderer.render(scene,wide?shot:camera)
