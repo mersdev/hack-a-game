@@ -277,7 +277,8 @@ export function city(renderer,camera){
     gate.visible=district===0
     hall.position.x=[-15,13,0][district]
     const size=renderer.getDrawingBufferSize(new T.Vector2())
-    background.setSize(size.x,size.y);mirror.setSize(Math.floor(size.x*.7),Math.floor(size.y*.7))
+    background.setSize(size.x,size.y)
+    mirror.setSize(Math.max(1,Math.floor(size.x*.7)),Math.max(1,Math.floor(size.y*.7)))
     backCam.copy(camera);backCam.position.y*=-1;backCam.rotation.x*=-1;backCam.updateMatrixWorld()
     road.material.uniforms.vp.value.multiplyMatrices(backCam.projectionMatrix,backCam.matrixWorldInverse)
     road.visible=false;renderer.setRenderTarget(mirror);renderer.render(world,backCam)

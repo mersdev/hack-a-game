@@ -13,7 +13,8 @@ const touch=matchMedia("(any-pointer: coarse)")
 const skyline=city(renderer,camera)
 let enemies=[]
 function resize(){
-  renderer.setPixelRatio(Math.min(touch.matches?1.25:1.6,devicePixelRatio))
+  if(!innerWidth||!innerHeight)return
+  renderer.setPixelRatio(Math.max(1,Math.min(touch.matches?1.25:1.6,devicePixelRatio)))
   renderer.setSize(innerWidth,innerHeight,false)
   const oldScale=Math.min(1,camera.aspect*.91)
   const scale=Math.min(1,innerWidth/innerHeight*.91)/oldScale
@@ -351,6 +352,10 @@ function update(dt){
 let previous
 function frame(now){
   const dt=Math.min(.08,(now-previous)/1000);previous=now
+  if(!innerWidth||!innerHeight){
+    requestAnimationFrame(frame)
+    return
+  }
   controls.track(now)
   if(!modal.open)update(dt)
   const wide=realm&&realm.age>=cutAt
@@ -360,19 +365,20 @@ function frame(now){
   requestAnimationFrame(frame)
 }
 export async function begin(){
-  const start=$('start')
+  const start=$('start'),note=$('cameraNote')
+  if(!start||start.disabled||start.classList.contains('waiting'))return
   unlock()
   const camera=controls.enable()
   start.textContent='カメラなしで開始'
   start.classList.add('waiting')
-  $('cameraNote').textContent='カメラを準備中…'
+  if(note)note.textContent='カメラを準備中…'
   const skip=new Promise(resolve=>{
     start.onclick=()=>{controls.disable();resolve()}
   })
   const error=await Promise.race([camera,skip])
   start.textContent='ゲーム開始'
   start.classList.remove('waiting')
-  $('cameraNote').textContent=''
+  if(note)note.textContent=''
   start.disabled=true
   tone(275,55,.65,'triangle',.22)
   $('opening').classList.add('leaving')

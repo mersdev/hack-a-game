@@ -30,6 +30,8 @@ jobs:
           mkdir -p "$dest"
           cp -R assets index.html style.css *.js "$dest/"
           rm "$dest"/{server,test}.js
+          # Keep the page, stylesheet and local module graph on the same build.
+          sed -i -E "s#(\./[[:alnum:]_-]+\.js|style\.css)(['\"])#\1?v=$GITHUB_SHA\2#g" "$dest"/{index.html,*.js}
           cp -R --parents node_modules/@mediapipe/tasks-vision \
             node_modules/three/{LICENSE,build} \
             node_modules/three/examples/jsm/{loaders/GLTFLoader,utils/BufferGeometryUtils}.js "$dest/"

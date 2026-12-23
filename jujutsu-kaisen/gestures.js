@@ -52,7 +52,8 @@ export function gestures(fire,message,hint,paused){
   }
   function track(now){
     if(paused()){signs.reset();return}
-    if(pending||!stream||video.readyState<2||now-previous<60||frameTime===video.currentTime)return
+    if(pending||!stream||video.readyState<2||!video.videoWidth||!video.videoHeight)return
+    if(now-previous<60||frameTime===video.currentTime)return
     frameTime=video.currentTime
     previous=now
     const hands=tracker.detectForVideo(video,now).landmarks
